@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="Application_Layer/Application_Layer.csproj" />
+  <Project Path="Domain_Layer/Domain_Layer.csproj" />
+  <Project Path="Infrastructure_layer/Infrastructure_layer.csproj" DisplayName="Infrastructure_Layer" />
+  <Project Path="Presentation_Layer/Presentation_Layer.csproj" />
+</Solution>
