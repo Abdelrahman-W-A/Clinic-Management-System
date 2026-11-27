@@ -27,6 +27,7 @@ namespace Presentation_Layer
 
             builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
             builder.Services.AddScoped<IClinicService, ClinicService>();
+            builder.Services.AddScoped<IDoctorService, DoctorService>();
             builder.Services.AddScoped<ImageService>();
 
             var app = builder.Build();

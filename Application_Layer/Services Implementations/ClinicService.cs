@@ -14,7 +14,7 @@ namespace Application_Layer.Services_Implementations
         public async Task<ClinicDetailsDTO?> GetClinicByIdAsync(int id, CancellationToken ct = default)
         {
             var clinic = await _unitOfWork.GetGenericRepo<Clinic>().GetByIdAsync(id, ct);
-            var clinicWorkingHours = (await _unitOfWork.GetGenericRepo<ClinicWorkingHours>().GetAllAsync()).Where(w => w.ClinicId == id);
+            var clinicWorkingHours = (await _unitOfWork.GetGenericRepo<ClinicWorkingHours>().GetAllAsync(ct)).Where(w => w.ClinicId == id);
             if (clinic != null)
             {
                 var clinicDetailsDTO = _mapper.Map<Clinic, ClinicDetailsDTO>(clinic);
@@ -41,7 +41,7 @@ namespace Application_Layer.Services_Implementations
                 var clinicCreateOrUpdateDTO = _mapper.Map<Clinic, ClinicCreateOrUpdateDTO>(clinic);
                 var clinicUpdated = _mapper.Map<ClinicCreateOrUpdateDTO, Clinic>(clinicCreateOrUpdateDTO);
                 _unitOfWork.GetGenericRepo<Clinic>().Update(clinicUpdated);
-                return await _unitOfWork.SaveChangesAsync() > 0;
+                return await _unitOfWork.SaveChangesAsync(ct) > 0;
             }
         }
 
@@ -53,7 +53,7 @@ namespace Application_Layer.Services_Implementations
             else
             {
                 _unitOfWork.GetGenericRepo<Clinic>().Remove(clinic);
-                return await _unitOfWork.SaveChangesAsync() > 0;
+                return await _unitOfWork.SaveChangesAsync(ct) > 0;
             }
         }
     }

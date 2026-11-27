@@ -2,17 +2,25 @@
 using Application_Layer.Services_Contracts;
 using Domain_Layer.Contracts;
 using Domain_Layer.Entities;
-using System;
-using System.Collections.Generic;
-using System.Text;
+using System.Net.Mail;
+using System.Text.RegularExpressions;
 
 namespace Application_Layer.Services_Implementations
 {
     public class DoctorService(IUnitOfWork _unitOfWork) : IDoctorService
     {
-        public async Task<bool> CreateDoctor(CreateDoctorDTO createDoctorDTO, CancellationToken ct = default)
+        public async Task<bool> CreateDoctorAsync(CreateDoctorDTO createDoctorDTO, CancellationToken ct = default)
         {
             if (createDoctorDTO == null)
+                return false;
+
+            if (createDoctorDTO.ExperienceYears > 100 ||
+                createDoctorDTO.ExperienceYears < 0 ||
+                createDoctorDTO.ClinicJoiningDate > DateOnly.FromDateTime(DateTime.Now) ||
+                createDoctorDTO.Cost < 0 ||
+                createDoctorDTO.Cost > 5000 ||
+                !IsValidEmail(createDoctorDTO.Email) ||
+                !IsValidEgyptianPhoneNumber(createDoctorDTO.PhoneNumber))
                 return false;
 
             var doctor = new Doctor()
@@ -26,19 +34,46 @@ namespace Application_Layer.Services_Implementations
                 IsActive = createDoctorDTO.IsActive,
                 PhoneNumber = createDoctorDTO.PhoneNumber,
                 Email = createDoctorDTO.Email,
-                DoctorWorkingHours = createDoctorDTO.DoctorWorkingHours,
-                ClinicDoctors = createDoctorDTO.ClinicDoctors,
+                About = createDoctorDTO.About,
+                DoctorWorkingHours = createDoctorDTO.WorkingHours?
+                .Select(w => new DoctorWorkingHours
+                {
+                    DayOfWeek = w.DayOfWeek,
+                    StartTime = w.StartTime,
+                    EndTime = w.EndTime,
+                    CreatedAt = DateTime.Now,
+                    CreatedBy = 1,
+                    IsDeleted = false
+                }).ToList() ?? new List<DoctorWorkingHours>(),
+
                 ClinicJoiningDate = createDoctorDTO.ClinicJoiningDate,
                 CreatedAt = DateTime.Now,
-                CreatedBy = 1
+                CreatedBy = 1,
+                IsDeleted = false
             };
 
             _unitOfWork.GetGenericRepo<Doctor>().Add(doctor);
-            var result = await _unitOfWork.SaveChangesAsync(ct);
-            return result > 0;
+            var result = await _unitOfWork.SaveChangesAsync(ct) > 0;
+
+            if (result == true)
+            {
+                var clinicDoctor = new ClinicDoctors()
+                {
+                    ClinicId = 2,
+                    DoctorId = doctor.Id,
+                    CreatedAt = DateTime.Now,
+                    CreatedBy = 1,
+                    IsDeleted = false
+                };
+                _unitOfWork.GetGenericRepo<ClinicDoctors>().Add(clinicDoctor);
+
+                if (await _unitOfWork.SaveChangesAsync(ct) > 0)
+                    return true;
+            }
+            return false;
         }
 
-        public async Task<bool> DeleteDoctor(int id, CancellationToken ct = default)
+        public async Task<bool> DeleteDoctorAsync(int id, CancellationToken ct = default)
         {
             if (id == 0)
                 return false;
@@ -47,26 +82,40 @@ namespace Application_Layer.Services_Implementations
             if (doctor == null)
                 return false;
 
-            _unitOfWork.GetGenericRepo<Doctor>().Remove(doctor);
+            doctor.IsDeleted = true;
+
+            _unitOfWork.GetGenericRepo<Doctor>().Update(doctor);
+
             return await _unitOfWork.SaveChangesAsync(ct) > 0;
         }
 
-        public async Task<IEnumerable<DoctorDTO>?> GetAllDoctorsAsync(int ClinicId, CancellationToken ct = default)
+        public async Task<IEnumerable<DoctorDTO>?> GetAllDoctorsAsync(
+            int clinicId,
+            CancellationToken ct = default)
         {
-            var clinicDoctorsId = (await _unitOfWork.GetGenericRepo<ClinicDoctors>().GetAllAsync(ct)).Where(c => c.ClinicId == ClinicId).Select(d => d.DoctorId);
-            if (clinicDoctorsId == null)
-                return null;
+            var clinicDoctors = await _unitOfWork
+                .GetGenericRepo<ClinicDoctors>()
+                .GetAllAsync(ct);
 
-            var doctorsDTO = new List<DoctorDTO>();
+            var doctorIds = clinicDoctors
+                .Where(cd => cd.ClinicId == clinicId)
+                .Select(cd => cd.DoctorId)
+                .ToList();
 
-            foreach (var id in clinicDoctorsId)
+            var doctors = new List<DoctorDTO>();
+
+            foreach (var id in doctorIds)
             {
-                var doctor = await _unitOfWork.GetGenericRepo<Doctor>().GetByIdAsync(id, ct);
-                if (doctor == null)
-                    return null;
+                var doctor = await _unitOfWork
+                    .GetGenericRepo<Doctor>()
+                    .GetByIdAsync(id, ct);
 
-                doctorsDTO.Add(new DoctorDTO
+                if (doctor == null)
+                    continue;
+
+                doctors.Add(new DoctorDTO
                 {
+                    Id = doctor.Id,
                     Name = doctor.Name,
                     Code = $"DR-{doctor.Id}",
                     ImageUrl = doctor.PhotoUrl!,
@@ -77,7 +126,7 @@ namespace Application_Layer.Services_Implementations
                 });
             }
 
-            return doctorsDTO;
+            return doctors;
         }
 
         public async Task<DoctorDetailsDTO?> GetDoctorByIdAsync(int id, CancellationToken ct = default)
@@ -86,7 +135,7 @@ namespace Application_Layer.Services_Implementations
             if (doctor == null)
                 return null;
 
-            var doctorWorkingTimes = (await _unitOfWork.GetGenericRepo<DoctorWorkingHours>().GetAllAsync()).Where(w => w.DoctorId == doctor.Id);
+            var doctorWorkingTimes = (await _unitOfWork.GetGenericRepo<DoctorWorkingHours>().GetAllAsync(ct)).Where(w => w.DoctorId == doctor.Id);
 
             var doctorDetailsDTO = new DoctorDetailsDTO()
             {
@@ -102,7 +151,7 @@ namespace Application_Layer.Services_Implementations
                 IsActive = doctor.IsActive,
                 PhoneNumber = doctor.PhoneNumber,
                 Email = doctor.Email,
-                WorkingHours = doctor.DoctorWorkingHours!
+                WorkingHours = doctorWorkingTimes
                                     .Select(d => new DoctorWorkingHoursDTO
                                     {
                                         DayOfWeek = d.DayOfWeek,
@@ -115,40 +164,148 @@ namespace Application_Layer.Services_Implementations
             return doctorDetailsDTO;
         }
 
-        public async Task<bool> UpdateDoctor(int id, UpdateDoctorDTO updateDoctorDTO, CancellationToken ct = default)
+        public async Task<bool> UpdateDoctorAsync(int id, UpdateDoctorDTO updateDoctorDTO, CancellationToken ct = default)
         {
-            if (id == 0 || updateDoctorDTO == null)
+            if (id <= 0 || updateDoctorDTO == null)
                 return false;
 
-            var doctor = await _unitOfWork.GetGenericRepo<Doctor>().GetByIdAsync(id, ct);
+            // Validation
+            if (updateDoctorDTO.ExperienceYears < 0 ||
+                updateDoctorDTO.ExperienceYears > 100 ||
+                updateDoctorDTO.BirthDate >= DateOnly.FromDateTime(DateTime.Now) ||
+                updateDoctorDTO.ClinicJoiningDate > DateOnly.FromDateTime(DateTime.Now) ||
+                updateDoctorDTO.Cost < 0 ||
+                updateDoctorDTO.Cost > 5000 ||
+                !IsValidEmail(updateDoctorDTO.Email) ||
+                !IsValidEgyptianPhoneNumber(updateDoctorDTO.PhoneNumber))
+            {
+                return false;
+            }
+
+            var doctor = await _unitOfWork
+                .GetGenericRepo<Doctor>()
+                .GetByIdAsync(id, ct);
+
             if (doctor == null)
                 return false;
+
+            // Update Doctor Information
+            doctor.Name = updateDoctorDTO.Name;
+            doctor.PhotoUrl = updateDoctorDTO.PictureUrl;
+            doctor.About = updateDoctorDTO.About;
+            doctor.BirthDate = updateDoctorDTO.BirthDate;
+            doctor.ExperienceYears = updateDoctorDTO.ExperienceYears;
+            doctor.FieldOfStudy = updateDoctorDTO.FieldOfStudy;
+            doctor.Cost = updateDoctorDTO.Cost;
+            doctor.IsActive = updateDoctorDTO.IsActive;
+            doctor.PhoneNumber = updateDoctorDTO.PhoneNumber;
+            doctor.Email = updateDoctorDTO.Email;
+            doctor.ClinicJoiningDate = updateDoctorDTO.ClinicJoiningDate;
+
+            doctor.UpdatedAt = DateTime.Now;
+            doctor.UpdatedBy = 1;
+
+            // Update Working Hours
+            var oldWorkingHours = await _unitOfWork
+                .GetGenericRepo<DoctorWorkingHours>()
+                .GetAllAsync(ct);
+
+            var doctorWorkingHours = oldWorkingHours
+                .Where(w => w.DoctorId == doctor.Id)
+                .ToList();
+
+            // Remove old working hours
+            foreach (var hour in doctorWorkingHours)
             {
-                doctor.PhotoUrl = updateDoctorDTO.PictureUrl;
-                doctor.Name = updateDoctorDTO.Name;
-                doctor.About = updateDoctorDTO.About;
-                doctor.BirthDate = updateDoctorDTO.BirthDate;
-                doctor.CreatedAt = updateDoctorDTO.CreatedAt;
-                doctor.FieldOfStudy = updateDoctorDTO.FieldOfStudy;
-                doctor.Cost = updateDoctorDTO.Cost;
-                doctor.IsActive = updateDoctorDTO.IsActive;
-                doctor.PhoneNumber = updateDoctorDTO.PhoneNumber;
-                doctor.Email = updateDoctorDTO.Email;
-                doctor.ClinicJoiningDate = updateDoctorDTO.ClinicJoiningDate;
-                doctor.UpdatedAt = DateTime.Now;
-                doctor.UpdatedBy = 1; // Untill Implementing the User Module
-                doctor.DoctorWorkingHours = updateDoctorDTO.WorkingHours!
-                    .Select(d => new DoctorWorkingHours
-                    {
-                        DoctorId = doctor.Id,
-                        DayOfWeek = d.DayOfWeek,
-                        StartTime = d.StartTime,
-                        EndTime = d.EndTime
-                    }).ToList();
+                _unitOfWork
+                    .GetGenericRepo<DoctorWorkingHours>()
+                    .Remove(hour);
+            }
+
+            // Add new working hours
+            var newWorkingHours = updateDoctorDTO.WorkingHours?
+                .Select(w => new DoctorWorkingHours
+                {
+                    DoctorId = doctor.Id,
+                    DayOfWeek = w.DayOfWeek,
+                    StartTime = w.StartTime,
+                    EndTime = w.EndTime,
+                    CreatedAt = DateTime.Now,
+                    CreatedBy = 1,
+                    IsDeleted = false
+                }).ToList() ?? new List<DoctorWorkingHours>();
+
+            foreach (var hour in newWorkingHours)
+            {
+                _unitOfWork
+                    .GetGenericRepo<DoctorWorkingHours>()
+                    .Add(hour);
             }
 
             _unitOfWork.GetGenericRepo<Doctor>().Update(doctor);
+
             return await _unitOfWork.SaveChangesAsync(ct) > 0;
         }
+
+        public async Task<UpdateDoctorDTO?> GetDoctorForUpdateAsync(
+    int id,
+    CancellationToken ct = default)
+        {
+            var doctor = await _unitOfWork
+                .GetGenericRepo<Doctor>()
+                .GetByIdAsync(id, ct);
+
+            if (doctor == null)
+                return null;
+
+            var workingHours = await _unitOfWork
+                .GetGenericRepo<DoctorWorkingHours>()
+                .GetAllAsync(ct);
+
+            return new UpdateDoctorDTO
+            {
+                Name = doctor.Name,
+                PictureUrl = doctor.PhotoUrl,
+                About = doctor.About,
+                BirthDate = doctor.BirthDate,
+                ExperienceYears = doctor.ExperienceYears,
+                FieldOfStudy = doctor.FieldOfStudy,
+                Cost = doctor.Cost,
+                IsActive = doctor.IsActive,
+                PhoneNumber = doctor.PhoneNumber,
+                Email = doctor.Email,
+                ClinicJoiningDate = doctor.ClinicJoiningDate,
+
+                WorkingHours = workingHours
+                    .Where(w => w.DoctorId == doctor.Id)
+                    .Select(w => new DoctorWorkingHoursDTO
+                    {
+                        DayOfWeek = w.DayOfWeek,
+                        StartTime = w.StartTime,
+                        EndTime = w.EndTime
+                    })
+                    .ToList()
+            };
+        }
+
+        #region Helping Methods
+        private static bool IsValidEmail(string email)
+        {
+            try
+            {
+                var address = new MailAddress(email);
+                return address.Address == email.Trim();
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
+        private static bool IsValidEgyptianPhoneNumber(string phone)
+        {
+            return Regex.IsMatch(phone ?? "", @"^01[0125][0-9]{8}$");
+        }
+        #endregion
     }
 }

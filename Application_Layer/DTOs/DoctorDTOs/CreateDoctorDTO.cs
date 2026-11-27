@@ -1,23 +1,36 @@
 ﻿using Domain_Layer.Entities;
+using Microsoft.AspNetCore.Http;
 using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
 using System.Text;
 
 namespace Application_Layer.DTOs.DoctorDTOs
 {
     public class CreateDoctorDTO
     {
+        public int ClinicId { get; set; }
         public string Name { get; set; } = default!;
-        public string PictureUrl { get; set; } = default!;
+        public string? PictureUrl { get; set; }
         public DateOnly BirthDate { get; set; }
         public int ExperienceYears { get; set; }
         public string FieldOfStudy { get; set; } = default!;
         public decimal Cost { get; set; }
         public bool IsActive { get; set; }
-        public string PhoneNumber { get; set; } = default!;
+
+        [Required]
+        [EmailAddress(ErrorMessage = "Please enter a valid email address.")]
         public string Email { get; set; } = default!;
-        public IEnumerable<DoctorWorkingHours>? DoctorWorkingHours { get; set; }
-        public IEnumerable<ClinicDoctors>? ClinicDoctors { get; set; }
+
+        [Required]
+        [RegularExpression(
+            @"^01[0125][0-9]{8}$",
+            ErrorMessage = "Please enter a valid Egyptian phone number (e.g. 01012345678).")]
+        public string PhoneNumber { get; set; } = default!;
+
+        public string About { get; set; } = default!;
+        public List<DoctorWorkingHoursDTO> WorkingHours { get; set; } = new();
         public DateOnly ClinicJoiningDate { get; set; }
+        public IFormFile? Image { get; set; }
     }
 }

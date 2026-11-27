@@ -10,8 +10,8 @@ namespace Application_Layer.DTOs.DoctorDTOs
         public string PictureUrl { get; set; } = default!;
         public string Name { get; set; } = default!;
         public string About { get; set; } = default!;
-        public IEnumerable<DoctorWorkingHoursDTO> WorkingHours { get; set; } = default!;
-        public string BirthDate { get; set; } = default!;
+        public IEnumerable<DoctorWorkingHoursDTO> WorkingHours { get; set; }
+            = new List<DoctorWorkingHoursDTO>(); public string BirthDate { get; set; } = default!;
         public string Age { get; set; } = default!;
         public string ClinicJoiningDate { get; set; } = default!;
         public string FieldOfStudy { get; set; } = default!;

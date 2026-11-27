@@ -1,0 +1,228 @@
+﻿@model Application_Layer.DTOs.DoctorDTOs.DoctorDetailsDTO
+
+@{
+    ViewData["Title"] = "Doctor Details";
+}
+
+<div class="container py-4">
+
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold mb-1">Doctor Details</h2>
+            <p class="text-muted mb-0">View doctor's profile and information.</p>
+        </div>
+
+        <a asp-action="Index" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1"></i> Back
+        </a>
+    </div>
+
+    <!-- Doctor Profile -->
+    <div class="card border-0 shadow-sm rounded-3 mb-4">
+        <div class="card-body p-4">
+            <div class="row align-items-center g-4">
+
+                <div class="col-md-auto text-center">
+                    <img src="@Url.Action("Get", "Images", new { path = Model.PictureUrl })"
+                         alt="@Model.Name"
+                         class="rounded-circle border shadow-sm"
+                         style="width: 140px; height: 140px; object-fit: cover;" />
+                </div>
+
+                <div class="col">
+                    <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                        <h3 class="fw-bold mb-0">@Model.Name</h3>
+
+                        @if (Model.IsActive)
+                        {
+                            <span class="badge bg-success-subtle text-success px-3 py-2">
+                                Active
+                            </span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-danger-subtle text-danger px-3 py-2">
+                                Inactive
+                            </span>
+                        }
+                    </div>
+
+                    <p class="text-primary fw-semibold mb-2">
+                        @Model.FieldOfStudy
+                    </p>
+
+                    <p class="text-muted mb-2">
+                        <i class="bi bi-person-badge me-2"></i>
+                        @Model.Code
+                    </p>
+
+                    <p class="text-muted mb-0">
+                        <i class="bi bi-calendar-check me-2"></i>
+                        Joined clinic on @Model.ClinicJoiningDate
+                    </p>
+                </div>
+
+                <div class="col-md-auto text-md-end">
+                    <p class="text-muted mb-1">Consultation Cost</p>
+                    <h3 class="fw-bold text-primary mb-0">
+                        @Model.Cost
+                    </h3>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- Personal Information -->
+    <div class="card border-0 shadow-sm rounded-3 mb-4">
+        <div class="card-body p-4">
+
+            <h5 class="fw-semibold mb-3">
+                <i class="bi bi-person-lines-fill me-2 text-primary"></i>
+                Personal Information
+            </h5>
+
+            <hr />
+
+            <div class="row g-4">
+
+                <div class="col-md-6">
+                    <label class="text-muted small">Full Name</label>
+                    <p class="fw-semibold mb-0">@Model.Name</p>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="text-muted small">Date of Birth</label>
+                    <p class="fw-semibold mb-0">@Model.BirthDate</p>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="text-muted small">Age</label>
+                    <p class="fw-semibold mb-0">@Model.Age years</p>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="text-muted small">Phone Number</label>
+                    <p class="fw-semibold mb-0">
+                        <i class="bi bi-telephone me-1 text-primary"></i>
+                        @Model.PhoneNumber
+                    </p>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="text-muted small">Email Address</label>
+                    <p class="fw-semibold mb-0">
+                        <i class="bi bi-envelope me-1 text-primary"></i>
+                        @Model.Email
+                    </p>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- Professional Information -->
+    <div class="card border-0 shadow-sm rounded-3 mb-4">
+        <div class="card-body p-4">
+
+            <h5 class="fw-semibold mb-3">
+                <i class="bi bi-briefcase me-2 text-primary"></i>
+                Professional Information
+            </h5>
+
+            <hr />
+
+            <div class="row g-4">
+
+                <div class="col-md-6">
+                    <label class="text-muted small">Specialization</label>
+                    <p class="fw-semibold mb-0">@Model.FieldOfStudy</p>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="text-muted small">Clinic Joining Date</label>
+                    <p class="fw-semibold mb-0">@Model.ClinicJoiningDate</p>
+                </div>
+
+                <div class="col-12">
+                    <label class="text-muted small">About Doctor</label>
+                    <p class="mb-0" style="white-space: pre-line;">
+                        @(string.IsNullOrWhiteSpace(Model.About)
+                            ? "No description available."
+                            : Model.About)
+                    </p>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- Working Hours -->
+    <div class="card border-0 shadow-sm rounded-3 mb-4">
+        <div class="card-body p-4">
+
+            <h5 class="fw-semibold mb-3">
+                <i class="bi bi-clock me-2 text-primary"></i>
+                Working Hours
+            </h5>
+
+            <hr />
+
+            @if (Model.WorkingHours != null && Model.WorkingHours.Any())
+            {
+                <div class="table-responsive">
+                    <table class="table align-middle table-hover mb-0">
+
+                        <thead class="table-light">
+                            <tr>
+                                <th>Day</th>
+                                <th>Start Time</th>
+                                <th>End Time</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            @foreach (var hour in Model.WorkingHours
+                                .OrderBy(h => (int)h.DayOfWeek))
+                            {
+                                <tr>
+                                    <td class="fw-semibold">
+                                        @hour.DayOfWeek
+                                    </td>
+
+                                    <td>
+                                        @hour.StartTime.ToString("hh:mm tt")
+                                    </td>
+
+                                    <td>
+                                        @hour.EndTime.ToString("hh:mm tt")
+                                    </td>
+
+                                    <td>
+                                        <span class="badge bg-success-subtle text-success">
+                                            Working
+                                        </span>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+
+                    </table>
+                </div>
+            }
+            else
+            {
+                <div class="text-center py-4">
+                    <i class="bi bi-calendar-x text-muted fs-1"></i>
+                    <p class="text-muted mt-2 mb-0">
+                        No working hours have been added.
+                    </p>
+                </div>
+            }
+
+        </div>
+    </div>
+
+</div>

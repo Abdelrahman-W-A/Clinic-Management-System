@@ -1,0 +1,375 @@
+﻿@model Application_Layer.DTOs.DoctorDTOs.UpdateDoctorDTO
+
+@{
+    ViewData["Title"] = "Edit Doctor";
+}
+
+<div class="container py-4">
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show shadow-sm">
+            <i class="bi bi-exclamation-triangle-fill me-2"></i>
+            @TempData["ErrorMessage"]
+            <button type="button" class="btn-close"
+                    data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold mb-1">Edit Doctor</h2>
+            <p class="text-muted mb-0">Update doctor's information.</p>
+        </div>
+
+        <a asp-action="Index" asp-route-id="2"
+           class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Back
+        </a>
+    </div>
+
+    <div class="card border-0 shadow-sm rounded-3">
+        <div class="card-body p-4">
+
+            <form asp-action="Edit" method="post"
+                  enctype="multipart/form-data">
+
+                @Html.AntiForgeryToken()
+
+                <div asp-validation-summary="ModelOnly"
+                     class="alert alert-danger"></div>
+
+                <!-- Personal Information -->
+                <div class="col-12 mb-3">
+                    <h5 class="fw-semibold">Personal Information</h5>
+                    <hr />
+                </div>
+
+                <div class="row g-3">
+
+                    <div class="col-md-6">
+                        <label asp-for="Name" class="form-label fw-semibold"></label>
+                        <input asp-for="Name" class="form-control"
+                               placeholder="Enter doctor's name" />
+                        <span asp-validation-for="Name"
+                              class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="BirthDate"
+                               class="form-label fw-semibold"></label>
+                        <input asp-for="BirthDate" type="date"
+                               class="form-control" />
+                        <span asp-validation-for="BirthDate"
+                              class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="PhoneNumber"
+                               class="form-label fw-semibold"></label>
+                        <input asp-for="PhoneNumber" type="tel"
+                               class="form-control" />
+                        <span asp-validation-for="PhoneNumber"
+                              class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="Email"
+                               class="form-label fw-semibold"></label>
+                        <input asp-for="Email" type="email"
+                               class="form-control" />
+                        <span asp-validation-for="Email"
+                              class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-12">
+                        <label asp-for="About"
+                               class="form-label fw-semibold">About Doctor</label>
+                        <textarea asp-for="About" class="form-control"
+                                  rows="4"
+                                  placeholder="Write about the doctor..."></textarea>
+                        <span asp-validation-for="About"
+                              class="text-danger small"></span>
+                    </div>
+
+                </div>
+
+                <!-- Professional Information -->
+                <div class="col-12 mt-4">
+                    <h5 class="fw-semibold">Professional Information</h5>
+                    <hr />
+                </div>
+
+                <div class="row g-3">
+
+                    <div class="col-md-6">
+                        <label asp-for="FieldOfStudy"
+                               class="form-label fw-semibold"></label>
+                        <input asp-for="FieldOfStudy" class="form-control" />
+                        <span asp-validation-for="FieldOfStudy"
+                              class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="ExperienceYears"
+                               class="form-label fw-semibold"></label>
+                        <input asp-for="ExperienceYears" type="number"
+                               min="0" class="form-control" />
+                        <span asp-validation-for="ExperienceYears"
+                              class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="Cost"
+                               class="form-label fw-semibold">Consultation Cost</label>
+                        <input asp-for="Cost" type="number" step="0.01"
+                               min="0" class="form-control" />
+                        <span asp-validation-for="Cost"
+                              class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="ClinicJoiningDate"
+                               class="form-label fw-semibold"></label>
+                        <input asp-for="ClinicJoiningDate" type="date"
+                               class="form-control" />
+                        <span asp-validation-for="ClinicJoiningDate"
+                              class="text-danger small"></span>
+                    </div>
+
+                </div>
+
+                <!-- Working Hours -->
+                <div class="col-12 mt-4">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h5 class="fw-semibold mb-0">Working Hours</h5>
+
+                        <button type="button" id="addWorkingHour"
+                                class="btn btn-sm btn-outline-primary">
+                            <i class="bi bi-plus-lg"></i> Add Day
+                        </button>
+                    </div>
+                    <hr />
+                </div>
+
+                <div id="workingHoursContainer">
+
+                    @for (int i = 0; i < Model.WorkingHours.Count; i++)
+                    {
+                        <div class="row g-3 align-items-end mb-3 p-3 border rounded-3 working-hour-row">
+
+                            <div class="col-md-4">
+                                <label class="form-label fw-semibold">Day</label>
+
+                                <select asp-for="WorkingHours[i].DayOfWeek"
+                                        asp-items="Html.GetEnumSelectList<DayOfWeek>()"
+                                        class="form-select">
+                                </select>
+                            </div>
+
+                            <div class="col-md-3">
+                                <label class="form-label fw-semibold">Start Time</label>
+                                <input asp-for="WorkingHours[i].StartTime"
+                                       type="time" class="form-control"
+                                       value="@Model.WorkingHours[i].StartTime.ToString("HH:mm")" />
+                            </div>
+
+                            <div class="col-md-3">
+                                <label class="form-label fw-semibold">End Time</label>
+                                <input asp-for="WorkingHours[i].EndTime"
+                                       type="time" class="form-control"
+                                       value="@Model.WorkingHours[i].EndTime.ToString("HH:mm")" />
+                            </div>
+
+                            <div class="col-md-2">
+                                <button type="button"
+                                        class="btn btn-outline-danger w-100 remove-hour">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </div>
+
+                        </div>
+                    }
+
+                </div>
+
+                <!-- Profile Image -->
+                <div class="col-12 mt-4">
+                    <h5 class="fw-semibold">Profile Image</h5>
+                    <hr />
+                </div>
+
+                <div class="row g-3">
+
+                    @if (!string.IsNullOrEmpty(Model.PictureUrl))
+                    {
+                        <div class="col-12">
+                            <label class="form-label fw-semibold">Current Image</label>
+                            <div>
+                                <img src="@Url.Action("Get", "Images",
+                                     new { path = Model.PictureUrl })"
+                                     class="rounded border"
+                                     style="width:120px;height:120px;object-fit:cover;"
+                                     alt="Doctor Image" />
+                            </div>
+                        </div>
+                    }
+
+                    <div class="col-12">
+                        <label asp-for="Image"
+                               class="form-label fw-semibold">Change Image</label>
+
+                        <input asp-for="Image" type="file"
+                               class="form-control" accept="image/*" />
+
+                        <span asp-validation-for="Image"
+                              class="text-danger small"></span>
+
+                        <small class="text-muted">
+                            Leave empty to keep the current image.
+                        </small>
+                    </div>
+
+                </div>
+
+                <!-- Status -->
+                <div class="col-12 mt-4">
+                    <div class="form-check form-switch">
+                        <input asp-for="IsActive"
+                               class="form-check-input" role="switch" />
+                        <label asp-for="IsActive"
+                               class="form-check-label fw-semibold">
+                            Active Doctor
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Actions -->
+                <div class="col-12 mt-4">
+                    <hr />
+
+                    <div class="d-flex justify-content-end gap-2">
+
+                        <a asp-action="Index" asp-route-id="2"
+                           class="btn btn-light border">
+                            Cancel
+                        </a>
+
+                        <button type="submit" class="btn btn-primary px-4">
+                            <i class="bi bi-check-lg"></i>
+                            Save Changes
+                        </button>
+
+                    </div>
+                </div>
+
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+
+            const container = document.getElementById("workingHoursContainer");
+            const addButton = document.getElementById("addWorkingHour");
+
+            const days = [
+                "Sunday", "Monday", "Tuesday", "Wednesday",
+                "Thursday", "Friday", "Saturday"
+            ];
+
+            function reindexRows() {
+                const rows = container.querySelectorAll(".working-hour-row");
+
+                rows.forEach((row, index) => {
+                    row.querySelectorAll("[name]").forEach(input => {
+                        input.name = input.name.replace(
+                            /WorkingHours\[\d+\]/g,
+                            `WorkingHours[${index}]`
+                        );
+                    });
+
+                    row.querySelectorAll("[id]").forEach(input => {
+                        input.id = input.id.replace(
+                            /WorkingHours_\d+__/g,
+                            `WorkingHours_${index}__`
+                        );
+                    });
+                });
+            }
+
+            function addWorkingHour() {
+
+                const index = container.querySelectorAll(".working-hour-row").length;
+
+                const row = document.createElement("div");
+                row.className = "row g-3 align-items-end mb-3 p-3 border rounded-3 working-hour-row";
+
+                row.innerHTML = `
+                            <div class="col-md-4">
+                                <label class="form-label fw-semibold">Day</label>
+                                <select name="WorkingHours[${index}].DayOfWeek"
+                                        class="form-select" required>
+                                    <option value="">Select Day</option>
+                                    ${days.map((day, i) =>
+                    `<option value="${i}">${day}</option>`
+                ).join("")}
+                                </select>
+                            </div>
+
+                            <div class="col-md-3">
+                                <label class="form-label fw-semibold">Start Time</label>
+                                <input type="time"
+                                       name="WorkingHours[${index}].StartTime"
+                                       class="form-control" required />
+                            </div>
+
+                            <div class="col-md-3">
+                                <label class="form-label fw-semibold">End Time</label>
+                                <input type="time"
+                                       name="WorkingHours[${index}].EndTime"
+                                       class="form-control" required />
+                            </div>
+
+                            <div class="col-md-2">
+                                <button type="button"
+                                        class="btn btn-outline-danger w-100 remove-hour">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </div>
+                        `;
+
+                container.appendChild(row);
+            }
+
+            addButton.addEventListener("click", addWorkingHour);
+
+            container.addEventListener("click", function(event) {
+                const button = event.target.closest(".remove-hour");
+
+                if (button) {
+                    button.closest(".working-hour-row").remove();
+                    reindexRows();
+                }
+            });
+
+            container.closest("form").addEventListener("submit", function() {
+                reindexRows();
+            });
+
+            // Auto-dismiss alerts after 5 seconds
+            document.querySelectorAll(".alert-dismissible").forEach(alert => {
+                setTimeout(() => {
+                    bootstrap.Alert.getOrCreateInstance(alert).close();
+                }, 5000);
+            });
+
+        });
+    </script>
+
+    <partial name="_ValidationScriptsPartial" />
+}

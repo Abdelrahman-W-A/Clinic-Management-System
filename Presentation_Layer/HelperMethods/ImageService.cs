@@ -1,5 +1,9 @@
 ﻿namespace Presentation_Layer.HelperMethods
 {
+
+    using Microsoft.AspNetCore.Hosting;
+    using Microsoft.AspNetCore.Http;
+
     public class ImageService
     {
         private readonly IWebHostEnvironment _environment;
@@ -9,35 +13,68 @@
             _environment = environment;
         }
 
-        public async Task<string> UploadAsync(
-            IFormFile image,
-            string folderName)
+        public async Task<string> UploadAsync(IFormFile? image, string folderName)
         {
-            // 1. Create folder path
-            var folderPath = Path.Combine(
-                _environment.ContentRootPath,
+            var uploadsFolder = Path.Combine(
+                Directory.GetCurrentDirectory(),
                 "Uploads",
                 folderName
             );
 
-            // 2. Create folder if it doesn't exist
-            Directory.CreateDirectory(folderPath);
+            Directory.CreateDirectory(uploadsFolder);
 
-            // 3. Generate unique file name
-            var extension = Path.GetExtension(image.FileName);
+            // If no image was uploaded, copy the default image.
+            if (image == null || image.Length == 0)
+            {
+                var defaultImagePath = Path.Combine(
+                    Directory.GetCurrentDirectory(),
+                    "wwwroot",
+                    "images",
+                    "default-doctor.png"
+                );
 
-            var fileName = $"{Guid.NewGuid()}{extension}";
+                var defaultFileName = $"default-{Guid.NewGuid()}.png";
+                var destinationPath = Path.Combine(uploadsFolder, defaultFileName);
 
-            // 4. Get complete file path
-            var filePath = Path.Combine(folderPath, fileName);
+                File.Copy(defaultImagePath, destinationPath);
 
-            // 5. Save image
+                return defaultFileName;
+            }
+
+            // Upload the actual image.
+            var fileName = $"{Guid.NewGuid()}{Path.GetExtension(image.FileName)}";
+            var filePath = Path.Combine(uploadsFolder, fileName);
+
             using var stream = new FileStream(filePath, FileMode.Create);
-
             await image.CopyToAsync(stream);
 
-            // 6. Return relative path
-            return $"{folderName}/{fileName}";
+            return fileName;
+        }
+
+        public void Delete(string? imageUrl)
+        {
+            if (string.IsNullOrWhiteSpace(imageUrl))
+                return;
+
+            var uploadsFolder = Path.GetFullPath(
+                Path.Combine(_environment.ContentRootPath, "Uploads")
+            );
+
+            var imagePath = Path.GetFullPath(
+                Path.Combine(uploadsFolder, imageUrl)
+            );
+
+            // Prevent deleting files outside Uploads
+            var prefix = uploadsFolder + Path.DirectorySeparatorChar;
+
+            if (!imagePath.StartsWith(
+                prefix,
+                StringComparison.OrdinalIgnoreCase))
+                return;
+
+            if (File.Exists(imagePath))
+                File.Delete(imagePath);
         }
     }
+
 }

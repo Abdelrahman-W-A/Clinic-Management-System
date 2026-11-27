@@ -20,5 +20,37 @@ namespace Infrastructure_layer
         public DbSet<ClinicReservation> ClinicReservations { get; set; }
         #endregion
 
+        protected override void OnModelCreating(ModelBuilder modelBuilder)
+        {
+            base.OnModelCreating(modelBuilder);
+
+            modelBuilder.Entity<Clinic>()
+                .HasQueryFilter(x => !x.IsDeleted);
+
+            modelBuilder.Entity<ClinicWorkingHours>()
+                .HasQueryFilter(x => !x.IsDeleted);
+
+            modelBuilder.Entity<Patient>()
+                .HasQueryFilter(x => !x.IsDeleted);
+
+            modelBuilder.Entity<Doctor>()
+                .HasQueryFilter(x => !x.IsDeleted);
+
+            modelBuilder.Entity<DoctorWorkingHours>()
+                .HasQueryFilter(x => !x.IsDeleted);
+
+            modelBuilder.Entity<Reservation>()
+                .HasQueryFilter(x => !x.IsDeleted);
+
+            modelBuilder.Entity<ClinicDoctors>()
+                .HasQueryFilter(x => !x.IsDeleted);
+
+            modelBuilder.Entity<ClinicPatient>()
+                .HasQueryFilter(x => !x.IsDeleted);
+
+            modelBuilder.Entity<ClinicReservation>()
+                .HasQueryFilter(x => !x.IsDeleted);
+        }
+
     }
 }
