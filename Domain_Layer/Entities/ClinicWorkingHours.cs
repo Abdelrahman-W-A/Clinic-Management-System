@@ -9,8 +9,7 @@ namespace Domain_Layer.Entities
     {
         public int ClinicId { get; set; }
         public Common.DayOfWeek DayOfWeek { get; set; }
-        public TimeOnly OpenTime { get; set; }
-        public TimeOnly CloseTime { get; set; }
-        public bool IsClosed { get; set; }
+        public TimeOnly? OpenTime { get; set; }
+        public TimeOnly? CloseTime { get; set; }
     }
 }

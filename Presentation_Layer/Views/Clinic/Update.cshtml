@@ -1,0 +1,354 @@
+﻿
+@using Presentation_Layer.ViewModels
+@model ClinicInformationViewModel
+
+@{
+    ViewData["Title"] = "Clinic Information Update";
+    Layout = "_Layout";
+
+    var days = new[]
+    {
+        Domain_Layer.Common.DayOfWeek.Monday,
+        Domain_Layer.Common.DayOfWeek.Tuesday,
+        Domain_Layer.Common.DayOfWeek.Wednesday,
+        Domain_Layer.Common.DayOfWeek.Thursday,
+        Domain_Layer.Common.DayOfWeek.Friday,
+        Domain_Layer.Common.DayOfWeek.Saturday,
+        Domain_Layer.Common.DayOfWeek.Sunday
+    };
+}
+
+<form asp-controller="Clinic"
+      asp-action="Update"
+      method="post"
+      enctype="multipart/form-data"
+      id="clinicForm">
+
+    @Html.AntiForgeryToken()
+
+    <div class="page-content">
+
+            <!-- Error Message -->
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show shadow-sm"
+             role="alert">
+            <i class="bi bi-exclamation-triangle-fill me-2"></i>
+            @TempData["ErrorMessage"]
+
+            <button type="button" class="btn-close"
+                    data-bs-dismiss="alert"
+                    aria-label="Close"></button>
+        </div>
+    }
+
+        <div class="page-header">
+            <div>
+                <h1>Clinic information</h1>
+                <p>Manage your clinic’s identity and opening hours.</p>
+            </div>
+
+            <div class="header-actions">
+                <a asp-action="Index" class="btn btn-outline-secondary">
+                    <i class="bi bi-arrow-left me-1"></i> Back
+                </a>
+
+                <button type="submit" id="saveBtn" class="btn btn-save">
+                    Save changes
+                </button>
+            </div>
+        </div>
+
+        <div class="content-grid">
+
+            <!-- Clinic Identity -->
+            <section class="card identity-card">
+
+                <h2>Clinic identity</h2>
+
+                <input type="hidden" asp-for="LogoUrl" />
+
+                <div class="logo-section">
+
+                    <div class="logo-preview" id="logoPreview">
+                        @if (!string.IsNullOrWhiteSpace(Model.LogoUrl))
+                        {
+                            <img src="@Url.Action("Get", "Images",
+                                                 new { path = Model.LogoUrl })"
+                                 alt="@Model.Name Logo" />
+                        }
+                        else
+                        {
+                            <span>+</span>
+                        }
+                    </div>
+
+                    <div class="upload-area">
+                        <label for="logoInput" class="upload-btn">
+                            Upload logo
+                        </label>
+
+                        <input type="file"
+                               asp-for="Logo"
+                               id="logoInput"
+                               accept=".png,.svg,image/png,image/svg+xml"
+                               hidden />
+
+                        <p>PNG or SVG · Up to 5 MB</p>
+
+                        <span asp-validation-for="Logo" class="text-danger"></span>
+                    </div>
+
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="Name">Clinic name</label>
+                    <input asp-for="Name"
+                           id="clinicName"
+                           placeholder="Enter clinic name" />
+                    <span asp-validation-for="Name" class="text-danger"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="About">Clinic description</label>
+                    <textarea asp-for="About"
+                              id="clinicDescription"
+                              class="clinic-description"
+                              placeholder="Enter clinic description"></textarea>
+                    <span asp-validation-for="About" class="text-danger"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="Address">Clinic address</label>
+                    <input asp-for="Address"
+                           placeholder="Enter clinic address" />
+                    <span asp-validation-for="Address" class="text-danger"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="PhoneNumber">Phone number</label>
+                    <input asp-for="PhoneNumber"
+                           placeholder="Enter phone number" />
+                    <span asp-validation-for="PhoneNumber" class="text-danger"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="Email">Email address</label>
+                    <input asp-for="Email"
+                           placeholder="Enter email address" />
+                    <span asp-validation-for="Email" class="text-danger"></span>
+                </div>
+
+                <div class="identity-divider"></div>
+
+                <div class="visibility-section">
+                    <h3>Visible to everyone</h3>
+                    <p>
+                        Doctors and patients can view the clinic name,
+                        logo, and opening hours from their portals.
+                        Only administrators can edit this information.
+                    </p>
+                </div>
+
+            </section>
+
+          <!-- Working Hours -->
+<section class="card hours-card">
+
+    <div class="hours-header">
+        <h2>Working hours</h2>
+        <p>Set the hours your clinic welcomes patients.</p>
+    </div>
+
+    <div class="hours-table">
+
+        <div class="hours-row table-heading">
+            <span>DAY</span>
+            <span>OPENS</span>
+            <span>CLOSES</span>
+        </div>
+
+        @for (int i = 0; i < days.Length; i++)
+        {
+            var day = days[i];
+
+            var hours = Model.WorkingHours?
+                .FirstOrDefault(x => x.DayOfWeek == day);
+
+            var isClosed = hours?.OpenTime == null;
+
+            <div class="hours-row">
+
+                <input type="hidden"
+                       name="WorkingHours[@i].DayOfWeek"
+                       value="@((int)day)" />
+
+                <label>@day</label>
+
+                <!-- Opening Time -->
+                <select name="WorkingHours[@i].OpenTime"
+                        class="open-time">
+
+                    <option value=""
+                            selected="@(isClosed)">
+                        Closed
+                    </option>
+
+                    @foreach (var time in new[]
+                    {
+                        "08:00", "09:00", "10:00", "11:00",
+                        "12:00", "13:00", "14:00", "15:00"
+                    })
+                    {
+                        <option value="@time"
+                                selected="@(hours?.OpenTime?.ToString("HH:mm") == time)">
+                            @time
+                        </option>
+                    }
+
+                </select>
+
+                <!-- Closing Time -->
+                <select name="WorkingHours[@i].CloseTime"
+                        class="close-time">
+
+                    <option value="">Select closing time</option>
+
+                    @foreach (var time in new[]
+                    {
+                        "13:00", "14:00", "15:00",  "16:00",
+                        "17:00", "18:00", "19:00", "20:00"
+                    })
+                    {
+                        <option value="@time"
+                                selected="@(hours?.CloseTime?.ToString("HH:mm") == time)">
+                            @time
+                        </option>
+                    }
+
+                </select>
+
+            </div>
+        }
+
+    </div>
+
+    <div class="form-check mt-4">
+        <input asp-for="IsClosed" class="form-check-input" />
+
+        <label asp-for="IsClosed" class="form-check-label">
+            Clinic is currently closed
+        </label>
+    </div>
+
+    <p class="hours-note">
+        Doctor availability is managed within clinic opening hours.
+    </p>
+
+</section>
+
+            </div>
+
+        <p id="statusMessage" class="status-message"></p>
+
+    </div>
+
+</form>
+
+@section Styles {
+    <link rel="stylesheet"
+          href="~/css/information.css"
+          asp-append-version="true" />
+}
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    <script src="~/js/information.js"
+            asp-append-version="true"></script>
+
+    <script>
+        const logoInput = document.getElementById("logoInput");
+
+        logoInput.addEventListener("change", function () {
+            const uploadText = document.querySelector(".upload-area p");
+            const logoPreview = document.getElementById("logoPreview");
+
+            if (this.files.length > 0) {
+                uploadText.textContent = this.files[0].name;
+
+                const imageUrl = URL.createObjectURL(this.files[0]);
+
+                logoPreview.innerHTML = `<img src="${imageUrl}" alt="Clinic Logo" />`;
+            } else {
+                uploadText.textContent = "PNG or SVG · Up to 5 MB";
+            }
+        });
+
+    document.addEventListener("DOMContentLoaded", function() {
+    const alerts = document.querySelectorAll(".alert");
+
+    alerts.forEach(function(alert) {
+    setTimeout(function() {
+    const bsAlert = bootstrap.Alert.getOrCreateInstance(alert);
+    bsAlert.close();
+    }, 5000);
+    });
+    });
+
+    document.querySelectorAll('.hours-card .hours-row').forEach(row => {
+
+    const openSelect = row.querySelector('.open-time');
+    const closeSelect = row.querySelector('.close-time');
+
+    if (!openSelect || !closeSelect)
+        return;
+
+    openSelect.addEventListener('change', function () {
+
+        closeSelect.disabled = this.value === "";
+
+        if (this.value === "") {
+            closeSelect.value = "";
+        }
+
+    });
+
+    // Set initial state
+    closeSelect.disabled = openSelect.value === "";
+
+});
+
+
+    </script>
+}
+
+<style>
+    .form-group input,
+.form-group textarea {
+    display: block;
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid #dee2e6;
+    border-radius: 8px;
+    font-size: 14px;
+    color: #495057;
+    background-color: #fff;
+    box-sizing: border-box;
+    font-family: inherit;
+    outline: none;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.form-group textarea {
+    min-height: 120px;
+    resize: vertical;
+    line-height: 1.5;
+}
+
+.form-group input:focus,
+.form-group textarea:focus {
+    border-color: #86b7fe;
+    box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.15);
+}
+</style>

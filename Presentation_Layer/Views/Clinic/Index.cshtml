@@ -1,270 +1,133 @@
-﻿@using Presentation_Layer.ViewModels
-@model ClinicInformationViewModel
+﻿@model Presentation_Layer.ViewModels.ClinicInformationViewModel
 
 @{
     ViewData["Title"] = "Clinic Information";
 }
 
-<div class="clinic-settings">
+@section Styles {
+    <link rel="stylesheet" href="~/css/clinic-information.css" asp-append-version="true" />
+}
+
+<div class="page-content">
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show shadow-sm"
+             role="alert">
+            <i class="bi bi-check-circle-fill me-2"></i>
+            @TempData["SuccessMessage"]
+
+            <button type="button" class="btn-close"
+                    data-bs-dismiss="alert"
+                    aria-label="Close"></button>
+        </div>
+    }
+
+    <!-- Error Message -->
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show shadow-sm"
+             role="alert">
+            <i class="bi bi-exclamation-triangle-fill me-2"></i>
+            @TempData["ErrorMessage"]
+
+            <button type="button" class="btn-close"
+                    data-bs-dismiss="alert"
+                    aria-label="Close"></button>
+        </div>
+    }
 
     <!-- Page Header -->
-    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
+    <div class="page-header">
         <div>
-            <h2 class="fw-bold mb-1">Clinic information</h2>
-            <p class="text-muted mb-0">
-                Manage your clinic's identity and opening hours.
-            </p>
+            <h1>Clinic Information</h1>
+            <p>View your clinic's details and working hours.</p>
         </div>
 
-        <div class="d-flex gap-2">
-            <a asp-action="ClinicInformation"
-               class="btn btn-light border px-4">
-                Discard changes
-            </a>
-
-            <button type="submit"
-                    form="clinicInformationForm"
-                    class="btn btn-primary px-4">
-                Save changes
-            </button>
-        </div>
+        <a asp-controller="Clinic"
+           asp-action="Update"
+           class="btn btn-primary">
+            <i class="bi bi-pencil-square me-2"></i>
+            Edit Information
+        </a>
     </div>
 
-    <form id="clinicInformationForm"
-          asp-action="SaveClinicInformation"
-          asp-controller="Admin"
-          method="post"
-          enctype="multipart/form-data">
+    <div class="row g-4">
 
-        @Html.AntiForgeryToken()
+        <!-- Clinic Identity -->
+        <div class="col-lg-5">
 
-        <div class="row g-3">
+            <div class="info-card h-100">
 
-            <!-- Clinic Identity -->
-            <div class="col-lg-4">
+                <div class="card-heading">
+                    <div>
+                        <h5>Clinic Identity</h5>
+                        <p>Basic information about your clinic</p>
+                    </div>
 
-                <div class="card settings-card h-100">
-                    <div class="card-body p-4">
+                    <i class="bi bi-hospital"></i>
+                </div>
 
-                        <h5 class="fw-semibold mb-4">Clinic identity</h5>
+                <div class="clinic-profile">
 
-                        <!-- Logo Upload -->
-                        <div class="d-flex align-items-center gap-3 mb-4">
+                    <div class="clinic-logo">
+                        @if (!string.IsNullOrWhiteSpace(Model.LogoUrl))
+                        {
+                            <img src="@Url.Action("Get", "Images",
+                                                 new { path = Model.LogoUrl })"
+                                 alt="@Model.Name Logo" />
+                        }
+                        else
+                        {
+                            <i class="bi bi-hospital"></i>
+                        }
+                    </div>
 
-                            <div class="logo-preview" id="logoPreview">
-                                @if (!string.IsNullOrEmpty(Model.LogoUrl))
-                                {
-                                    <img src="@Model.LogoUrl" alt="Clinic logo" />
-                                }
-                                else
-                                {
-                                    <i class="bi bi-plus-lg"></i>
-                                }
-                            </div>
+                    <h4>@Model.Name</h4>
 
-                            <div>
-                                <label for="Logo"
-                                       class="btn btn-light border btn-sm px-3">
-                                    Upload logo
-                                </label>
+                    <span class="status-badge @(Model.IsClosed ? "closed" : "open")">
+                        <span></span>
+                        @(Model.IsClosed ? "Currently Closed" : "Currently Open")
+                    </span>
 
-                                @* <input asp-for="Logo"
-                                       type="file"
-                                       accept=".png,.jpg,.jpeg,.svg"
-                                       class="d-none"
-                                       id="Logo" /> *@
+                </div>
 
-                                <div class="small text-muted mt-2">
-                                    PNG or SVG · Up to 5 MB
-                                </div>
-                            </div>
+                <div class="info-divider"></div>
 
-                        </div>
+                <div class="detail-item">
+                    <div class="detail-icon">
+                        <i class="bi bi-geo-alt"></i>
+                    </div>
 
-                        <!-- Clinic Name -->
-                        <div class="mb-3">
-                            <label asp-for="Name"
-                                   class="form-label small fw-semibold">
-                                Clinic name
-                            </label>
-
-                            <input asp-for="Name"
-                                   class="form-control"
-                                   placeholder="Enter clinic name" />
-
-                            <span asp-validation-for="Name"
-                                  class="text-danger small"></span>
-                        </div>
-
-                        <!-- About -->
-                        <div class="mb-4">
-                            <textarea asp-for="About"
-                                      class="form-control border-0 px-0"
-                                      rows="2"
-                                      placeholder="A welcoming space for better health."
-                                      style="resize: none;"></textarea>
-
-                            <span asp-validation-for="About"
-                                  class="text-danger small"></span>
-                        </div>
-
-                        <hr class="my-4" />
-
-                        <!-- Additional Clinic Information -->
-                        <h6 class="fw-semibold mb-3">
-                            Contact information
-                        </h6>
-
-                        <div class="mb-3">
-                            <label asp-for="Address"
-                                   class="form-label small fw-semibold">
-                                Address
-                            </label>
-
-                            <input asp-for="Address"
-                                   class="form-control"
-                                   placeholder="Clinic address" />
-
-                            <span asp-validation-for="Address"
-                                  class="text-danger small"></span>
-                        </div>
-
-                        <div class="mb-3">
-                            <label asp-for="PhoneNumber"
-                                   class="form-label small fw-semibold">
-                                Phone number
-                            </label>
-
-                            <input asp-for="PhoneNumber"
-                                   class="form-control"
-                                   placeholder="+20 100 000 0000" />
-
-                            <span asp-validation-for="PhoneNumber"
-                                  class="text-danger small"></span>
-                        </div>
-
-                        <div class="mb-4">
-                            <label asp-for="Email"
-                                   class="form-label small fw-semibold">
-                                Email address
-                            </label>
-
-                            <input asp-for="Email"
-                                   class="form-control"
-                                   placeholder="clinic@example.com" />
-
-                            <span asp-validation-for="Email"
-                                  class="text-danger small"></span>
-                        </div>
-
-                        <hr class="my-4" />
-
-                        <!-- Visibility Information -->
-                        <h6 class="fw-semibold mb-2">
-                            <i class="bi bi-eye me-2"></i>
-                            Visible to everyone
-                        </h6>
-
-                        <p class="small text-muted mb-0">
-                            Doctors and patients can view the clinic name,
-                            logo, contact information, and opening hours
-                            from their portals. Only administrators can
-                            edit this information.
-                        </p>
-
+                    <div>
+                        <span>Address</span>
+                        <strong>@Model.Address</strong>
                     </div>
                 </div>
 
-            </div>
+                <div class="detail-item">
+                    <div class="detail-icon">
+                        <i class="bi bi-telephone"></i>
+                    </div>
 
-            <!-- Working Hours -->
-            <div class="col-lg-8">
+                    <div>
+                        <span>Phone Number</span>
+                        <strong>@Model.PhoneNumber</strong>
+                    </div>
+                </div>
 
-                <div class="card settings-card h-100">
-                    <div class="card-body p-4">
+                <div class="detail-item">
+                    <div class="detail-icon">
+                        <i class="bi bi-envelope"></i>
+                    </div>
 
-                        <h5 class="fw-semibold mb-1">
-                            Working hours
-                        </h5>
-
-                        <p class="text-muted small mb-4">
-                            Set the hours your clinic welcomes patients.
-                        </p>
-
-                        <div class="row align-items-center mb-3">
-                            <div class="col-4 col-md-4">
-                                <span class="small fw-semibold text-muted">
-                                    DAY
-                                </span>
-                            </div>
-
-                            <div class="col-4">
-                                <span class="small fw-semibold text-muted">
-                                    OPENS
-                                </span>
-                            </div>
-
-                            <div class="col-4">
-                                <span class="small fw-semibold text-muted">
-                                    CLOSES
-                                </span>
-                            </div>
-                        </div>
-
-                        @for (int i = 0; i < Model.WorkingHours.Count; i++)
-                        {
-                            <div class="row align-items-center mb-3 working-hour-row">
-
-                                <input type="hidden"
-                                       asp-for="WorkingHours[i].DayOfWeek" />
-
-                                <div class="col-4 col-md-4">
-                                    <span class="fw-semibold small">
-                                        @Model.WorkingHours[i].DayOfWeek
-                                    </span>
-                                </div>
-
-                                <div class="col-4">
-                                    @if (Model.IsClosed)
-                                    {
-                                        <input type="hidden"
-                                               name="WorkingHours[@i].OpenTime"
-                                               value="" />
-                                    }
-
-                                    <input asp-for="WorkingHours[i].OpenTime"
-                                           type="time"
-                                           class="form-control form-control-sm time-input"
-                                           disabled="@Model.IsClosed" />
-                                </div>
-
-                                <div class="col-4">
-                                    <div class="d-flex gap-2 align-items-center">
-
-                                        <input asp-for="WorkingHours[i].ClosedTime"
-                                               type="time"
-                                               class="form-control form-control-sm time-input"
-                                               disabled="@Model.IsClosed" />
-
-                                        <input asp-for="IsClosed"
-                                               type="checkbox"
-                                               class="form-check-input closed-checkbox"
-                                               title="Closed" />
-
-                                    </div>
-                                </div>
-
-                            </div>
-                        }
-
-                        <div class="mt-5">
-                            <p class="small text-muted mb-0">
-                                <i class="bi bi-info-circle me-1"></i>
-                                Doctor availability is managed within
-                                clinic opening hours.
-                            </p>
-                        </div>
-
+                    <div>
+                        <span>Email Address</span>
+                        <strong>
+                            @(string.IsNullOrWhiteSpace(Model.Email)
+                                ? "Not provided"
+                                : Model.Email)
+                        </strong>
                     </div>
                 </div>
 
@@ -272,141 +135,95 @@
 
         </div>
 
-    </form>
+        <!-- About Clinic -->
+        <div class="col-lg-7">
+
+            <div class="info-card h-100">
+
+                <div class="card-heading">
+                    <div>
+                        <h5>About Clinic</h5>
+                        <p>Clinic description and overview</p>
+                    </div>
+
+                    <i class="bi bi-info-circle"></i>
+                </div>
+
+                <div class="about-content">
+                    @if (!string.IsNullOrWhiteSpace(Model.About))
+                    {
+                        <p>@Model.About</p>
+                    }
+                    else
+                    {
+                        <div class="empty-state">
+                            <i class="bi bi-file-text"></i>
+                            <p>No clinic description available.</p>
+                        </div>
+                    }
+                </div>
+
+                <div class="info-divider"></div>
+
+                <div class="card-heading">
+                    <div>
+                        <h5>Working Hours</h5>
+                        <p>Weekly clinic schedule</p>
+                    </div>
+
+                    <i class="bi bi-clock"></i>
+                </div>
+
+                <div class="working-hours-list">
+
+                    @foreach (var day in Enum.GetValues<Domain_Layer.Common.DayOfWeek>())
+                    {
+                        var hours = Model.WorkingHours?
+                            .FirstOrDefault(x => x.DayOfWeek == day);
+
+                        bool isClosed = hours == null ||
+                                        hours?.OpenTime == null ||
+                                        hours?.CloseTime == null ? true : false;
+
+                        <div class="working-day">
+
+                            <strong>@day</strong>
+
+                            @if (isClosed)
+                            {
+                                <span class="closed-label">Closed</span>
+                            }
+                            else
+                            {
+                                <span class="time-label">
+                                    @hours?.OpenTime.ToString()
+                                    -
+                                    @hours?.CloseTime.ToString()
+                                </span>
+                            }
+
+                        </div>
+                    }
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
 
 </div>
 
-@section Styles {
-    <style>
-        .clinic-settings {
-            color: #192333;
-        }
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        const alerts = document.querySelectorAll(".alert");
 
-        .settings-card {
-            border: 1px solid #e5e9ef;
-            border-radius: 9px;
-            background: #fff;
-        }
-
-            .settings-card .card-body {
-                padding: 24px;
-            }
-
-        .clinic-settings .form-control {
-            border-color: #e4e8ee;
-            border-radius: 6px;
-            font-size: 13px;
-            min-height: 38px;
-        }
-
-            .clinic-settings .form-control:focus {
-                border-color: #267b9b;
-                box-shadow: 0 0 0 2px rgba(38, 123, 155, .1);
-            }
-
-        .clinic-settings .form-label {
-            color: #344054;
-        }
-
-        .clinic-settings .btn-primary {
-            background: #267b9b;
-            border-color: #267b9b;
-        }
-
-            .clinic-settings .btn-primary:hover {
-                background: #206b87;
-            }
-
-        .logo-preview {
-            width: 55px;
-            height: 55px;
-            min-width: 55px;
-            border-radius: 11px;
-            background: #267b9b;
-            color: white;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            overflow: hidden;
-            font-size: 23px;
-        }
-
-            .logo-preview img {
-                width: 100%;
-                height: 100%;
-                object-fit: cover;
-            }
-
-        .working-hour-row {
-            min-height: 40px;
-        }
-
-            .working-hour-row .form-check-input {
-                cursor: pointer;
-                min-width: 16px;
-            }
-
-        .time-input:disabled {
-            background-color: #f3f5f7;
-            color: #98a2b3;
-        }
-
-        @@media (max-width: 767px) {
-            .settings-card .card-body {
-                padding: 18px;
-            }
-
-            .working-hour-row {
-                margin-bottom: 16px !important;
-            }
-        }
-    </style>
-}
-
-@section Scripts {
-    <partial name="_ValidationScriptsPartial" />
-
-    <script>
-        // Logo preview
-        document.getElementById('Logo').addEventListener('change', function() {
-            const file = this.files[0];
-
-            if (!file) return;
-
-            const preview = document.getElementById('logoPreview');
-            const reader = new FileReader();
-
-            reader.onload = function(e) {
-                preview.innerHTML = '';
-
-                const img = document.createElement('img');
-                img.src = e.target.result;
-                img.alt = 'Clinic logo preview';
-
-                preview.appendChild(img);
-            };
-
-            reader.readAsDataURL(file);
+        alerts.forEach(function(alert) {
+            setTimeout(function() {
+                const bsAlert = bootstrap.Alert.getOrCreateInstance(alert);
+                bsAlert.close();
+            }, 5000);
         });
-
-        // Toggle working hours when a day is closed
-        document.querySelectorAll('.working-hour-row').forEach(row => {
-
-            const checkbox = row.querySelector('.closed-checkbox');
-            const timeInputs = row.querySelectorAll('.time-input');
-
-            checkbox.addEventListener('change', function() {
-
-                timeInputs.forEach(input => {
-                    input.disabled = this.checked;
-
-                    if (this.checked) {
-                        input.value = '';
-                    }
-                });
-
-            });
-
-        });
-    </script>
-}
+    });
+</script>

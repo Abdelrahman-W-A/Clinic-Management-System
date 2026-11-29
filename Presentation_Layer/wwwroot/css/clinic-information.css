@@ -1,0 +1,272 @@
+.page-content {
+    padding: 28px;
+}
+
+.page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 25px;
+    gap: 15px;
+}
+
+    .page-header h1 {
+        font-size: 25px;
+        font-weight: 700;
+        color: var(--text-primary);
+        margin-bottom: 5px;
+    }
+
+.form-group input,
+.form-group textarea {
+    display: block;
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid #dee2e6;
+    border-radius: 8px;
+    font-size: 14px;
+    color: #495057;
+    background-color: #fff;
+    box-sizing: border-box;
+    font-family: inherit;
+    outline: none;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.form-group textarea {
+    min-height: 120px;
+    resize: vertical;
+    line-height: 1.5;
+}
+
+    .form-group input:focus,
+    .form-group textarea:focus {
+        border-color: #86b7fe;
+        box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.15);
+    }
+
+.page-header p {
+    color: var(--text-secondary);
+    margin: 0;
+}
+
+.info-card {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 22px;
+}
+
+.card-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 22px;
+}
+
+    .card-heading h5 {
+        font-size: 16px;
+        font-weight: 700;
+        margin-bottom: 5px;
+        color: var(--text-primary);
+    }
+
+    .card-heading p {
+        font-size: 13px;
+        color: var(--text-secondary);
+        margin: 0;
+    }
+
+    .card-heading > i {
+        font-size: 22px;
+        color: var(--primary);
+    }
+
+.clinic-profile {
+    text-align: center;
+    padding: 10px 0 20px;
+}
+
+.clinic-logo {
+    width: 90px;
+    height: 90px;
+    border-radius: 16px;
+    background: #f0f5f8;
+    color: var(--primary);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin: 0 auto 15px;
+    overflow: hidden;
+}
+
+    .clinic-logo img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .clinic-logo i {
+        font-size: 38px;
+    }
+
+.clinic-profile h4 {
+    font-size: 20px;
+    font-weight: 700;
+    margin-bottom: 10px;
+}
+
+.status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+    .status-badge span {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+    }
+
+    .status-badge.open {
+        background: #e8f7ef;
+        color: #16834a;
+    }
+
+        .status-badge.open span {
+            background: #16834a;
+        }
+
+    .status-badge.closed {
+        background: #fff0f0;
+        color: #d64545;
+    }
+
+        .status-badge.closed span {
+            background: #d64545;
+        }
+
+.info-divider {
+    height: 1px;
+    background: var(--border);
+    margin: 18px 0;
+}
+
+.detail-item {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    margin-bottom: 20px;
+}
+
+    .detail-item:last-child {
+        margin-bottom: 0;
+    }
+
+.detail-icon {
+    width: 40px;
+    height: 40px;
+    min-width: 40px;
+    border-radius: 10px;
+    background: #f0f5f8;
+    color: var(--primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+    .detail-icon i {
+        font-size: 17px;
+    }
+
+.detail-item div:last-child {
+    min-width: 0;
+}
+
+.detail-item span {
+    display: block;
+    font-size: 12px;
+    color: var(--text-secondary);
+    margin-bottom: 4px;
+}
+
+.detail-item strong {
+    display: block;
+    font-size: 14px;
+    color: var(--text-primary);
+    overflow-wrap: anywhere;
+}
+
+.about-content {
+    min-height: 100px;
+    color: var(--text-secondary);
+    font-size: 14px;
+    line-height: 1.8;
+}
+
+.empty-state {
+    text-align: center;
+    padding: 20px;
+    color: var(--text-secondary);
+}
+
+    .empty-state i {
+        font-size: 30px;
+        color: #aab4c0;
+    }
+
+.working-hours-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+}
+
+.working-day {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+}
+
+    .working-day:last-child {
+        border-bottom: none;
+    }
+
+    .working-day strong {
+        color: var(--text-primary);
+    }
+
+.time-label {
+    color: var(--text-secondary);
+    font-weight: 500;
+}
+
+.closed-label {
+    color: #d64545;
+    background: #fff0f0;
+    padding: 5px 10px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+@media (max-width: 768px) {
+    .page-content {
+        padding: 18px;
+    }
+
+    .page-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+        .page-header .btn {
+            width: 100%;
+        }
+}

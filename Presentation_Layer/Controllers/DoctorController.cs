@@ -9,11 +9,9 @@ namespace Presentation_Layer.Controllers
     public class DoctorController(IDoctorService _doctorService, ImageService _imageService) : Controller
     {
         [HttpGet]
-        // Id = Clinic Id
-        public async Task<IActionResult> Index([FromRoute] int Id, CancellationToken ct)
+        public async Task<IActionResult> Index(CancellationToken ct)
         {
-            Id = 2;
-            var doctors = await _doctorService.GetAllDoctorsAsync(Id, ct);
+            var doctors = await _doctorService.GetAllDoctorsAsync(ct);
             return View(doctors);
         }
 
@@ -32,17 +30,13 @@ namespace Presentation_Layer.Controllers
                 return View(createDoctorDTO);
             }
 
-            if (createDoctorDTO.Image != null)
-            {
-                var ImageUrl = await _imageService.UploadAsync(
-                    createDoctorDTO.Image,
-                    "Doctors"
-                );
-                createDoctorDTO.PictureUrl = ImageUrl;
-            }
+            createDoctorDTO.PictureUrl = await _imageService.UploadAsync(
+                                                    createDoctorDTO.Image,
+                                                    "Doctors"
+                                                );
 
             createDoctorDTO.ClinicId = clinicId;
-            var result = await _doctorService.CreateDoctorAsync(createDoctorDTO);
+            var result = await _doctorService.CreateDoctorAsync(createDoctorDTO, ct);
             if (result == true)
             {
                 TempData["SuccessMessage"] = "Doctor Created Successfully.";
@@ -77,7 +71,10 @@ namespace Presentation_Layer.Controllers
             var doctor = await _doctorService.GetDoctorByIdAsync(id, ct);
 
             if (doctor == null)
-                return NotFound();
+            {
+                TempData["ErrorMessage"] = "Failed to Find that Doctor.";
+                return RedirectToAction(nameof(Index));
+            }
 
             return View(doctor);
         }
@@ -88,8 +85,10 @@ namespace Presentation_Layer.Controllers
             var doctor = await _doctorService.GetDoctorForUpdateAsync(id, ct);
 
             if (doctor == null)
-                return NotFound();
-
+            {
+                TempData["ErrorMessage"] = "Failed to Find that Doctor.";
+                return RedirectToAction(nameof(Index));
+            }
             return View(doctor);
         }
 

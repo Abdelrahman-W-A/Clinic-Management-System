@@ -240,7 +240,7 @@ namespace Infrastructure_layer.Migrations
                     b.Property<int>("ClinicId")
                         .HasColumnType("int");
 
-                    b.Property<TimeOnly>("CloseTime")
+                    b.Property<TimeOnly?>("CloseTime")
                         .HasColumnType("time");
 
                     b.Property<DateTime>("CreatedAt")
@@ -252,13 +252,10 @@ namespace Infrastructure_layer.Migrations
                     b.Property<int>("DayOfWeek")
                         .HasColumnType("int");
 
-                    b.Property<bool>("IsClosed")
-                        .HasColumnType("bit");
-
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
 
-                    b.Property<TimeOnly>("OpenTime")
+                    b.Property<TimeOnly?>("OpenTime")
                         .HasColumnType("time");
 
                     b.Property<DateTime?>("UpdatedAt")

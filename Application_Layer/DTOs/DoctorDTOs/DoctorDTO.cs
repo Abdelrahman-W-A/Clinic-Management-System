@@ -14,6 +14,7 @@ namespace Application_Layer.DTOs.DoctorDTOs
         public string Experience { get; set; } = default!;
         public string JoinedClinic { get; set; } = default!;
         public decimal Cost { get; set; } = default!;
+        public bool Status { get; set; }
 
     }
 }

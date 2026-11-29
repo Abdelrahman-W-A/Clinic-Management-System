@@ -7,7 +7,7 @@
     {
         public string? LogoUrl { get; set; }
 
-        //public IFormFile? Logo { get; set; }
+        public IFormFile? Logo { get; set; }
 
         [Required]
         [StringLength(150)]
@@ -32,13 +32,4 @@
         public bool IsClosed { get; set; }
     }
 
-    public class ClinicWorkingHoursViewModel
-    {
-        public Domain_Layer.Common.DayOfWeek DayOfWeek { get; set; }
-
-        public TimeOnly? OpenTime { get; set; }
-
-        public TimeOnly? ClosedTime { get; set; }
-
-    }
 }

@@ -13,7 +13,7 @@ namespace Presentation_Layer
 {
     public class Program
     {
-        public static void Main(string[] args)
+        public static async Task Main(string[] args)
         {
             var builder = WebApplication.CreateBuilder(args);
 
@@ -31,6 +31,20 @@ namespace Presentation_Layer
             builder.Services.AddScoped<ImageService>();
 
             var app = builder.Build();
+
+            using (var scope = app.Services.CreateScope())
+            {
+                var services = scope.ServiceProvider;
+
+                var context = services.GetRequiredService<ApplicationDbContext>();
+
+                await context.Database.GetPendingMigrationsAsync();
+
+                await context.Database.MigrateAsync();
+
+                await ClinicSeeder.SeedAsync(context);
+            }
+
 
             // Configure the HTTP request pipeline.
             if (!app.Environment.IsDevelopment())

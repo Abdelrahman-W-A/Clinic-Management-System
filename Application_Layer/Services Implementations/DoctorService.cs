@@ -55,11 +55,13 @@ namespace Application_Layer.Services_Implementations
             _unitOfWork.GetGenericRepo<Doctor>().Add(doctor);
             var result = await _unitOfWork.SaveChangesAsync(ct) > 0;
 
+            var clinic = (await _unitOfWork.GetGenericRepo<Clinic>().GetAllAsync(ct)).FirstOrDefault();
+
             if (result == true)
             {
                 var clinicDoctor = new ClinicDoctors()
                 {
-                    ClinicId = 2,
+                    ClinicId = clinic!.Id,
                     DoctorId = doctor.Id,
                     CreatedAt = DateTime.Now,
                     CreatedBy = 1,
@@ -90,15 +92,16 @@ namespace Application_Layer.Services_Implementations
         }
 
         public async Task<IEnumerable<DoctorDTO>?> GetAllDoctorsAsync(
-            int clinicId,
             CancellationToken ct = default)
         {
+            var clinic = (await _unitOfWork.GetGenericRepo<Clinic>().GetAllAsync(ct)).FirstOrDefault();
+
             var clinicDoctors = await _unitOfWork
                 .GetGenericRepo<ClinicDoctors>()
                 .GetAllAsync(ct);
 
             var doctorIds = clinicDoctors
-                .Where(cd => cd.ClinicId == clinicId)
+                .Where(cd => cd.ClinicId == clinic!.Id)
                 .Select(cd => cd.DoctorId)
                 .ToList();
 
@@ -117,12 +120,13 @@ namespace Application_Layer.Services_Implementations
                 {
                     Id = doctor.Id,
                     Name = doctor.Name,
-                    Code = $"DR-{doctor.Id}",
-                    ImageUrl = doctor.PhotoUrl!,
+                    Code = $"#DR-{doctor.Id}",
+                    ImageUrl = doctor.PhotoUrl ?? string.Empty,
                     FieldOfStudy = doctor.FieldOfStudy,
                     Experience = doctor.ExperienceYears.ToString(),
                     JoinedClinic = doctor.CreatedAt.ToShortDateString(),
-                    Cost = doctor.Cost
+                    Cost = doctor.Cost,
+                    Status = doctor.IsActive
                 });
             }
 
@@ -191,7 +195,11 @@ namespace Application_Layer.Services_Implementations
 
             // Update Doctor Information
             doctor.Name = updateDoctorDTO.Name;
-            doctor.PhotoUrl = updateDoctorDTO.PictureUrl;
+            // Update the image only if a new image was uploaded.
+            if (!string.IsNullOrWhiteSpace(updateDoctorDTO.PictureUrl))
+            {
+                doctor.PhotoUrl = updateDoctorDTO.PictureUrl;
+            }
             doctor.About = updateDoctorDTO.About;
             doctor.BirthDate = updateDoctorDTO.BirthDate;
             doctor.ExperienceYears = updateDoctorDTO.ExperienceYears;
@@ -248,8 +256,8 @@ namespace Application_Layer.Services_Implementations
         }
 
         public async Task<UpdateDoctorDTO?> GetDoctorForUpdateAsync(
-    int id,
-    CancellationToken ct = default)
+                                                                    int id,
+                                                                    CancellationToken ct = default)
         {
             var doctor = await _unitOfWork
                 .GetGenericRepo<Doctor>()

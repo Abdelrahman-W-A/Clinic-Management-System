@@ -61,6 +61,7 @@
                             <th>Experience</th>
                             <th>Joined Clinic</th>
                             <th>Consultation Cost</th>
+                            <th>Status</th>
                             <th class="text-center">Actions</th>
                         </tr>
                     </thead>
@@ -113,6 +114,21 @@
                                         <span class="fw-semibold">
                                             @doctor.Cost.ToString("N2")
                                         </span>
+                                    </td>
+
+                                    <td class="text-center align-middle">
+                                        @if (doctor.Status)
+                                        {
+                                            <span class="badge bg-success-subtle text-success px-3 py-2 fw-semibold">
+                                                Active
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-danger-subtle text-danger px-3 py-2 fw-semibold">
+                                                Inactive
+                                            </span>
+                                        }
                                     </td>
 
                                     <!-- Actions -->

@@ -8,7 +8,7 @@ namespace Application_Layer.Services_Contracts
     public interface IDoctorService
     {
         public Task<DoctorDetailsDTO?> GetDoctorByIdAsync(int id, CancellationToken ct = default);
-        public Task<IEnumerable<DoctorDTO>?> GetAllDoctorsAsync(int clinicId, CancellationToken ct = default);
+        public Task<IEnumerable<DoctorDTO>?> GetAllDoctorsAsync(CancellationToken ct = default);
         public Task<bool> UpdateDoctorAsync(int id, UpdateDoctorDTO updateDoctorDTO, CancellationToken ct = default);
         public Task<bool> CreateDoctorAsync(CreateDoctorDTO createDoctorDTO, CancellationToken ct = default);
         public Task<bool> DeleteDoctorAsync(int id, CancellationToken ct = default);
