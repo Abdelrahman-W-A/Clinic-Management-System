@@ -18,6 +18,8 @@ namespace Infrastructure_layer
         public DbSet<ClinicDoctors> ClinicDoctor { get; set; }
         public DbSet<ClinicPatient> ClinicPatients { get; set; }
         public DbSet<ClinicReservation> ClinicReservations { get; set; }
+        public DbSet<Users> Users { get; set; }
+        public DbSet<ClinicUsers> ClinicUsers { get; set; }
         #endregion
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -50,6 +52,13 @@ namespace Infrastructure_layer
 
             modelBuilder.Entity<ClinicReservation>()
                 .HasQueryFilter(x => !x.IsDeleted);
+
+            modelBuilder.Entity<Users>()
+                .HasQueryFilter(x => !x.IsDeleted);
+
+            modelBuilder.Entity<ClinicUsers>()
+                .HasQueryFilter(x => !x.IsDeleted);
+
         }
 
     }

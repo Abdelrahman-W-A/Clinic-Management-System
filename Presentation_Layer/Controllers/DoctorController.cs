@@ -1,11 +1,13 @@
 ﻿using Application_Layer.DTOs.DoctorDTOs;
 using Application_Layer.Services_Contracts;
 using Domain_Layer.Entities;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Presentation_Layer.HelperMethods;
 
 namespace Presentation_Layer.Controllers
 {
+    [Authorize]
     public class DoctorController(IDoctorService _doctorService, ImageService _imageService) : Controller
     {
         [HttpGet]

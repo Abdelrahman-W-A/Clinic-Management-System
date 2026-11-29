@@ -70,9 +70,12 @@ namespace Infrastructure_layer
                 }
             };
 
+
             await context.Set<Clinic>().AddAsync(clinic);
+
             await context.SaveChangesAsync();
         }
-
     }
+
 }
+

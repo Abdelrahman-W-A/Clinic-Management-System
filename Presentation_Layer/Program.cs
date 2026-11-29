@@ -1,11 +1,17 @@
 using Application_Layer.DTOs.ClinicDTOs;
+using Application_Layer.EmailSettings;
+using Application_Layer.MappingProfiles;
 using Application_Layer.Services_Contracts;
 using Application_Layer.Services_Implementations;
 using Domain_Layer.Contracts;
+using Domain_Layer.Entities;
 using Infrastructure_layer;
 using Infrastructure_Layer.Repos;
+using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc.Authorization;
 using Microsoft.EntityFrameworkCore;
+using Presentation_Layer.Data;
 using Presentation_Layer.HelperMethods;
 using Presentation_Layer.ViewModels;
 
@@ -29,9 +35,29 @@ namespace Presentation_Layer
             builder.Services.AddScoped<IClinicService, ClinicService>();
             builder.Services.AddScoped<IDoctorService, DoctorService>();
             builder.Services.AddScoped<ImageService>();
+            builder.Services.AddScoped<IPasswordHasher<Users>, PasswordHasher<Users>>();
+            builder.Services.AddScoped<IAccountSerivces, AccountServices>();
+            builder.Services.AddAutoMapper(a => a.AddProfile<AccountMappingConfigurations>());
+            builder.Services.AddAutoMapper(a => a.AddProfile<UserMappingConfigurations>());
+            builder.Services.AddScoped<IEmailService, EmailService>();
+            builder.Services.Configure<EmailSettings>(builder.Configuration.GetSection("EmailSettings"));
+
+            builder.Services.AddControllersWithViews(options =>
+            {
+                options.Filters.Add(new AuthorizeFilter());
+            });
+
+            builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
+    .AddCookie(options =>
+    {
+        options.LoginPath = "/Account/Index";
+        options.AccessDeniedPath = "/Account/AccessDenied";
+        options.Cookie.Name = "CarewellAuth";
+        options.ExpireTimeSpan = TimeSpan.FromHours(8);
+        options.SlidingExpiration = true;
+    });
 
             var app = builder.Build();
-
             using (var scope = app.Services.CreateScope())
             {
                 var services = scope.ServiceProvider;
@@ -43,6 +69,7 @@ namespace Presentation_Layer
                 await context.Database.MigrateAsync();
 
                 await ClinicSeeder.SeedAsync(context);
+                await DbInitializer.SeedDefaultUserAsync(scope.ServiceProvider);
             }
 
 
@@ -57,12 +84,13 @@ namespace Presentation_Layer
             app.UseHttpsRedirection();
             app.UseRouting();
 
+            app.UseAuthentication();
             app.UseAuthorization();
 
             app.MapStaticAssets();
             app.MapControllerRoute(
                 name: "default",
-                pattern: "{controller=Clinic}/{action=Index}/{id?}")
+                pattern: "{controller=Information}/{action=Index}/{id?}")
                 .WithStaticAssets();
 
             app.Run();

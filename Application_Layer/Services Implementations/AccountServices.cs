@@ -1,0 +1,181 @@
+﻿using Application_Layer.DTOs.AccountDTOs;
+using Application_Layer.Services_Contracts;
+using AutoMapper;
+using Domain_Layer.Contracts;
+using Domain_Layer.Entities;
+using Microsoft.AspNetCore.Identity;
+using System;
+using System.Collections.Concurrent;
+using System.Collections.Generic;
+using System.Text;
+
+namespace Application_Layer.Services_Implementations
+{
+    public class AccountServices(IUnitOfWork unitOfWork, IMapper accountMappingConfigurations, Microsoft.AspNetCore.Identity.IPasswordHasher<Users> passwordHasher) : IAccountSerivces
+    {
+        private readonly IUnitOfWork _unitOfWork = unitOfWork;
+        private readonly IMapper _accountMappingConfigurations = accountMappingConfigurations;
+        private readonly Microsoft.AspNetCore.Identity.IPasswordHasher<Users> _passwordHasher = passwordHasher;
+
+        // In-memory token store for password resets. Key: email, Value: token
+        private static readonly ConcurrentDictionary<string, string> _resetTokens = new();
+
+        public async Task<int> CreateAccountAsync(CreateAccountDTO createAccountDTO)
+        {
+            if (createAccountDTO == null)
+            {
+                return 0; // Invalid input (null DTO)
+            }
+
+            var users = await _unitOfWork.GetGenericRepo<Users>().GetAllAsync();
+
+            foreach (var u in users)
+            {
+                if (u.Email == createAccountDTO.Email)
+                {
+                    return -2; // Email already exists
+                }
+            }
+
+            var user = _accountMappingConfigurations.Map<CreateAccountDTO, Users>(createAccountDTO);
+            user.Password = _passwordHasher.HashPassword(user, createAccountDTO.Password);
+            user.CreatedAt = DateTime.Now;
+            user.CreatedBy = 1;
+            user.UpdatedAt = DateTime.MinValue;
+
+            _unitOfWork.GetGenericRepo<Users>().Add(user);
+
+            var result = await _unitOfWork.SaveChangesAsync();
+
+            return result;
+        }
+
+        public async Task<Users?> FindByEmailAsync(string email)
+        {
+            var users = await _unitOfWork.GetGenericRepo<Users>().GetAllAsync();
+            var user = users.FirstOrDefault(u => u.Email == email);
+            return user;
+        }
+
+        public async Task<bool> LoginAsync(LoginDTO loginDTO)
+        {
+            if (loginDTO == null) return false;
+
+            var users = await _unitOfWork.GetGenericRepo<Users>().GetAllAsync();
+
+            foreach (var u in users)
+            {
+                if (u.Email == loginDTO.Email)
+                {
+                    var result = _passwordHasher.VerifyHashedPassword(u, u.Password, loginDTO.Password);
+                    if (u.IsActive == false)
+                        return false;
+                    else
+                        return result == PasswordVerificationResult.Success;
+                }
+            }
+
+            return false;
+        }
+
+        public Task<string> GeneratePasswordResetTokenAsync(Users user)
+        {
+            if (user == null) return Task.FromResult<string>(null!);
+            var token = Guid.NewGuid().ToString("N");
+            _resetTokens.AddOrUpdate(user.Email, token, (k, v) => token);
+            return Task.FromResult(token);
+        }
+
+        public async Task<bool> ResetPasswordAsync(string email, string token, string newPassword)
+        {
+            if (string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(token) || string.IsNullOrWhiteSpace(newPassword))
+                return false;
+
+            if (!_resetTokens.TryGetValue(email, out var storedToken))
+                return false;
+
+            if (storedToken != token)
+                return false;
+
+            var user = await FindByEmailAsync(email);
+            if (user == null) return false;
+
+            user.Password = _passwordHasher.HashPassword(user, newPassword);
+            _resetTokens.TryRemove(email, out _);
+
+            _unitOfWork.GetGenericRepo<Users>().Update(user);
+            var result = await _unitOfWork.SaveChangesAsync();
+            return result > 0;
+        }
+
+        public async Task<UserDetailsDTO?> GetUserByIdAsync(int id)
+        {
+            var user = await _unitOfWork.GetGenericRepo<Users>().GetByIdAsync(id);
+            if (user == null) return null;
+
+            var userDetailsDTO = new UserDetailsDTO()
+            {
+                Id = user.Id,
+                Name = user.Name,
+                Email = user.Email,
+                IsActive = user.IsActive
+            };
+
+            return userDetailsDTO;
+        }
+
+        public async Task<int> UpdateAccount(int id, UpdateAccountDTO updateAccountDTO)
+        {
+            if (updateAccountDTO == null) return -1;
+
+            var user = await _unitOfWork.GetGenericRepo<Users>().GetByIdAsync(id);
+            if (user == null) return -1;
+
+
+            user.Name = updateAccountDTO.Name;
+            user.Email = updateAccountDTO.Email;
+            user.IsActive = updateAccountDTO.IsActive;
+            user.UpdatedAt = DateTime.Now;
+            user.UpdatedBy = 1;
+
+            _unitOfWork.GetGenericRepo<Users>().Update(user);
+            int result = await _unitOfWork.SaveChangesAsync();
+
+            return result;
+        }
+
+        public async Task<IEnumerable<UserDetailsDTO>?> GetAllUsersAsync()
+        {
+            var users = await _unitOfWork.GetGenericRepo<Users>().GetAllAsync();
+            if (users == null) return null;
+
+            var UserDTO = users.Select(f => new UserDetailsDTO()
+            {
+                Id = f.Id,
+                Name = f.Name,
+                Email = f.Email,
+                IsActive = f.IsActive
+            });
+
+            return UserDTO;
+        }
+
+        public async Task<bool> DeleteUserAsync(int id, CancellationToken ct)
+        {
+            var user = await _unitOfWork.GetGenericRepo<Users>().GetByIdAsync(id);
+
+            if (user == null)
+                return false;
+
+            if (user.Email == "Default@gmail.com")
+                return false;
+
+            user.IsDeleted = true;
+            user.IsActive = false;
+
+            _unitOfWork.GetGenericRepo<Users>().Update(user);
+
+            return await _unitOfWork.SaveChangesAsync() > 0;
+        }
+    }
+}

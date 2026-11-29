@@ -3,6 +3,7 @@ using Application_Layer.DTOs.DoctorDTOs;
 using Application_Layer.Services_Contracts;
 using AutoMapper;
 using Domain_Layer.Entities;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Presentation_Layer.HelperMethods;
 using Presentation_Layer.ViewModels;
