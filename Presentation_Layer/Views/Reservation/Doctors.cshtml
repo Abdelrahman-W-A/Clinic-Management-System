@@ -1,0 +1,710 @@
+﻿@model IEnumerable<Application_Layer.DTOs.ReservationDTOs.DoctorInformationDTO>
+
+@{
+    ViewData["Title"] = "Our Doctors";
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Our Doctors | Carewell Clinic</title>
+    <link rel="icon" type="image/png" href="~/images/default-Medical-Clinic-Logo.jpg" asp-append-version="true" />
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+    <style>
+        :root {
+            --primary: #267b9b;
+            --primary-dark: #1d627c;
+            --primary-light: #eaf5f9;
+            --secondary: #f4c542;
+            --text-primary: #1f2937;
+            --text-muted: #64748b;
+            --border-color: #e2e8f0;
+            --bg-color: #f4f8fb;
+            --white: #ffffff;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-color);
+            color: var(--text-primary);
+            margin: 0;
+            min-height: 100vh;
+        }
+
+        /* Navbar */
+        .navbar-custom {
+            background: white;
+            padding: 18px 0;
+            border-bottom: 1px solid #edf2f7;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 22px;
+            font-weight: 800;
+            color: var(--primary);
+            text-decoration: none;
+        }
+
+        .brand-icon {
+            width: 42px;
+            height: 42px;
+            background: var(--primary-light);
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 13px;
+            font-size: 22px;
+        }
+
+        .navbar-custom .container {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .nav-back {
+            text-decoration: none;
+            color: var(--text-muted);
+            font-weight: 600;
+            font-size: 14px;
+            transition: 0.2s;
+        }
+
+            .nav-back:hover {
+                color: var(--primary);
+            }
+
+        /* Hero */
+        .hero-section {
+            padding: 65px 20px 40px;
+            text-align: center;
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 9px 16px;
+            background: var(--primary-light);
+            color: var(--primary);
+            border-radius: 50px;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+
+        .hero-section h1 {
+            font-size: 38px;
+            font-weight: 800;
+            color: var(--text-primary);
+            margin-bottom: 15px;
+        }
+
+            .hero-section h1 span {
+                color: var(--primary);
+            }
+
+        .hero-section p {
+            color: var(--text-muted);
+            max-width: 600px;
+            margin: auto;
+            font-size: 15px;
+            line-height: 1.8;
+        }
+
+        /* Main */
+        .doctors-container {
+            max-width: 1250px;
+            margin: auto;
+            padding: 20px 25px 70px;
+        }
+
+        .doctors-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+            .doctors-header h3 {
+                font-size: 21px;
+                font-weight: 700;
+                margin: 0;
+            }
+
+        .doctor-count {
+            background: white;
+            padding: 9px 15px;
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            color: var(--text-muted);
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        /* Doctor Card */
+        .doctor-card {
+            background: white;
+            border: 1px solid var(--border-color);
+            border-radius: 22px;
+            height: 100%;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+        }
+
+            .doctor-card:hover {
+                transform: translateY(-6px);
+                box-shadow: 0 16px 40px rgba(31, 41, 55, 0.08);
+                border-color: rgba(38, 123, 155, 0.25);
+            }
+
+        .doctor-card-top {
+            padding: 28px 25px 20px;
+            background: linear-gradient(135deg, #f0f8fb, #ffffff);
+            border-bottom: 1px solid #edf2f7;
+            position: relative;
+        }
+
+        .doctor-avatar {
+            width: 72px;
+            height: 72px;
+            background: var(--primary);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 22px;
+            font-size: 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 8px 20px rgba(38, 123, 155, 0.2);
+        }
+
+        .doctor-name {
+            font-size: 20px;
+            font-weight: 800;
+            margin-bottom: 8px;
+            color: var(--text-primary);
+        }
+
+        .doctor-specialty {
+            display: inline-block;
+            padding: 8px 12px;
+            background: var(--primary-light);
+            color: var(--primary);
+            border-radius: 9px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .doctor-card-body {
+            padding: 25px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Stats */
+        .doctor-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 25px;
+        }
+
+        .stat-box {
+            background: #f8fafc;
+            border: 1px solid #edf2f7;
+            border-radius: 14px;
+            padding: 15px;
+        }
+
+        .stat-label {
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        .stat-value {
+            font-size: 17px;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+            .stat-value i {
+                color: var(--primary);
+                margin-right: 5px;
+            }
+
+        /* About */
+        .about-section {
+            margin-bottom: 25px;
+        }
+
+        .about-title {
+            font-size: 14px;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .about-text {
+            font-size: 13px;
+            line-height: 1.8;
+            color: var(--text-muted);
+            overflow-wrap: anywhere;
+        }
+
+        /* Working hours */
+        .working-hours-section {
+            margin-bottom: 25px;
+        }
+
+        .working-hours-title {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            font-size: 14px;
+            font-weight: 700;
+            margin-bottom: 14px;
+        }
+
+            .working-hours-title i {
+                color: var(--primary);
+            }
+
+        .hours-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .hour-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 12px 14px;
+            border-radius: 12px;
+            background: #f8fafc;
+            border: 1px solid #edf2f7;
+            font-size: 12px;
+        }
+
+        .hour-day {
+            color: var(--text-primary);
+            font-weight: 600;
+        }
+
+        .hour-time {
+            color: var(--primary);
+            font-weight: 600;
+            text-align: right;
+        }
+
+        .closed-badge {
+            color: #dc3545;
+            font-weight: 600;
+        }
+
+        /* Fee */
+        .fee-section {
+            margin-top: auto;
+            padding-top: 20px;
+            border-top: 1px solid #edf2f7;
+        }
+
+        .fee-info {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 18px;
+        }
+
+        .fee-label {
+            color: var(--text-muted);
+            font-size: 13px;
+            font-weight: 500;
+        }
+
+        .fee-value {
+            font-size: 23px;
+            font-weight: 800;
+            color: var(--primary);
+        }
+
+            .fee-value small {
+                font-size: 12px;
+                font-weight: 500;
+                color: var(--text-muted);
+            }
+
+        /* Button */
+        .book-btn {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            background: var(--primary);
+            color: white;
+            padding: 14px 18px;
+            border-radius: 13px;
+            border: none;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.25s ease;
+        }
+
+            .book-btn:hover {
+                background: var(--primary-dark);
+                color: white;
+                transform: translateY(-2px);
+                box-shadow: 0 8px 20px rgba(38, 123, 155, 0.2);
+            }
+
+        /* Empty */
+        .empty-state {
+            text-align: center;
+            background: white;
+            padding: 60px 25px;
+            border-radius: 22px;
+            border: 1px solid var(--border-color);
+        }
+
+        .empty-icon {
+            width: 80px;
+            height: 80px;
+            margin: auto auto 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 24px;
+            background: var(--primary-light);
+            color: var(--primary);
+            font-size: 35px;
+        }
+
+        .empty-state h4 {
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .empty-state p {
+            color: var(--text-muted);
+            font-size: 14px;
+        }
+
+        /* Footer */
+        .footer {
+            padding: 25px;
+            background: white;
+            border-top: 1px solid #edf2f7;
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 13px;
+        }
+
+            .footer i {
+                color: var(--primary);
+                margin-right: 5px;
+            }
+
+        /* Responsive */
+        @@media (max-width: 768px) {
+            .hero-section {
+                padding: 45px 20px 30px;
+            }
+
+                .hero-section h1 {
+                    font-size: 30px;
+                }
+
+            .doctors-container {
+                padding: 20px 16px 50px;
+            }
+
+            .doctors-header h3 {
+                font-size: 18px;
+            }
+
+            .doctor-card-top,
+            .doctor-card-body {
+                padding: 23px;
+            }
+        }
+
+        @@media (max-width: 480px) {
+            .brand {
+                font-size: 19px;
+            }
+
+            .brand-icon {
+                width: 36px;
+                height: 36px;
+                font-size: 19px;
+            }
+
+            .hero-section h1 {
+                font-size: 26px;
+            }
+
+            .hero-section p {
+                font-size: 13px;
+            }
+
+            .doctors-header {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Navbar -->
+    <nav class="navbar-custom">
+        <div class="container">
+
+            <a class="brand" asp-controller="Clinic" asp-action="Index">
+                <div class="brand-icon">
+                    <i class="bi bi-heart-pulse-fill"></i>
+                </div>
+                CMS
+            </a>
+
+            <a asp-controller="Information"
+               asp-action="Index"
+               class="nav-back">
+                <i class="bi bi-arrow-left me-2"></i>
+                Back to Clinic
+            </a>
+
+        </div>
+    </nav>
+
+    <!-- Hero -->
+    <section class="hero-section">
+
+        <div class="hero-badge">
+            <i class="bi bi-patch-check-fill"></i>
+            Trusted Medical Professionals
+        </div>
+
+        <h1>Meet Our <span>Doctors</span> 
+            (Hi there, You Can Call the Clinic to Book a Reservation)</h1>
+
+        <p>
+            Find the right specialist for your needs and book your appointment
+            with our experienced medical professionals.
+        </p>
+
+    </section>
+
+    <!-- Doctors -->
+    <div class="doctors-container">
+
+        @if (Model != null && Model.Any())
+        {
+            <div class="doctors-header">
+
+                <h3>
+                    <i class="bi bi-people me-2" style="color: var(--primary);"></i>
+                    Available Specialists
+                </h3>
+
+                <div class="doctor-count">
+                    <i class="bi bi-person-check me-2"></i>
+                    @Model.Count() Doctors
+                </div>
+
+            </div>
+
+            <div class="row g-4">
+
+                @foreach (var doctor in Model)
+                {
+                    <div class="col-lg-4 col-md-6">
+
+                        <div class="doctor-card">
+
+                            <!-- Card Header -->
+                            <div class="doctor-card-top">
+
+                                <div class="doctor-avatar">
+                                    <img src="@Url.Action("Get", "Images",
+                                         new { path = doctor.ImageUrl })"
+                                         alt="@doctor.Name"
+                                         width="55"
+                                         height="55"
+                                         class="rounded-circle"
+                                         style="object-fit: cover;" />
+                                </div>
+
+                                <h4 class="doctor-name">
+                                    Dr. @doctor.Name
+                                </h4>
+
+                                <span class="doctor-specialty">
+                                    <i class="bi bi-heart-pulse me-1"></i>
+                                    @doctor.FieldOfStudy
+                                </span>
+
+                            </div>
+
+                            <!-- Card Body -->
+                            <div class="doctor-card-body">
+
+                                <!-- Stats -->
+                                <div class="doctor-stats">
+
+                                    <div class="stat-box">
+                                        <div class="stat-label">Age</div>
+                                        <div class="stat-value">
+                                            <i class="bi bi-person"></i>
+                                            @doctor.Age Years
+                                        </div>
+                                    </div>
+
+                                    <div class="stat-box">
+                                        <div class="stat-label">Experience</div>
+                                        <div class="stat-value">
+                                            <i class="bi bi-award"></i>
+                                            @doctor.ExperienceYears Years
+                                        </div>
+                                    </div>
+
+                                </div>
+
+                                <!-- About -->
+                                <div class="about-section">
+
+                                    <div class="about-title">
+                                        <i class="bi bi-info-circle me-2"
+                                           style="color: var(--primary);"></i>
+                                        About Doctor
+                                    </div>
+
+                                    <div class="about-text">
+                                        @(string.IsNullOrWhiteSpace(doctor.About)
+                                            ? "No information available."
+                                            : doctor.About)
+                                    </div>
+
+                                </div>
+
+                                <!-- Working Hours -->
+                                <div class="working-hours-section">
+
+                                    <div class="working-hours-title">
+                                        <i class="bi bi-clock"></i>
+                                        Working Hours
+                                    </div>
+
+                                    @if (doctor.DoctorWorkingHours != null &&
+                                         doctor.DoctorWorkingHours.Any())
+                                    {
+                                        <div class="hours-list">
+
+                                            @foreach (var hour in doctor.DoctorWorkingHours)
+                                            {
+                                                <div class="hour-item">
+
+                                                    <span class="hour-day">
+                                                        @hour.DayOfWeek
+                                                    </span>
+
+                                                    <span class="hour-time">
+                                                        @hour.StartTime.ToString("hh:mm tt")
+                                                        -
+                                                        @hour.EndTime.ToString("hh:mm tt")
+                                                    </span>
+                                                </div>
+                                            }
+
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <p class="about-text">
+                                            Working hours are not available.
+                                        </p>
+                                    }
+
+                                </div>
+
+                                <!-- Fee and Booking -->
+                                <div class="fee-section">
+
+                                    <div class="fee-info">
+
+                                        <span class="fee-label">
+                                            <i class="bi bi-wallet2 me-2"></i>
+                                            Consultation Fee / 1 Hour
+                                        </span>
+
+                                        <div class="fee-value">
+                                            @doctor.Cost
+                                            <small>EGP</small>
+                                        </div>
+
+                                    </div>
+
+                                </div>
+
+                            </div>
+                        </div>
+
+                    </div>
+                }
+
+            </div>
+        }
+        else
+        {
+            <!-- Empty State -->
+            <div class="empty-state">
+
+                <div class="empty-icon">
+                    <i class="bi bi-person-x"></i>
+                </div>
+
+                <h4>No Doctors Available</h4>
+
+                <p>
+                    There are currently no doctors available.
+                    Please check again later.
+                </p>
+
+            </div>
+        }
+
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <i class="bi bi-heart-pulse-fill"></i>
+        CMS — Your Health, Our Priority.
+    </footer>
+
+</body>
+</html>

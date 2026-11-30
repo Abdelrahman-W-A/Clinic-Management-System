@@ -35,6 +35,7 @@ namespace Presentation_Layer
             builder.Services.AddScoped<IClinicService, ClinicService>();
             builder.Services.AddScoped<IDoctorService, DoctorService>();
             builder.Services.AddScoped<ImageService>();
+            builder.Services.AddScoped<IReservationService, ReservationService>();
             builder.Services.AddScoped<IPasswordHasher<Users>, PasswordHasher<Users>>();
             builder.Services.AddScoped<IAccountSerivces, AccountServices>();
             builder.Services.AddAutoMapper(a => a.AddProfile<AccountMappingConfigurations>());
@@ -48,14 +49,14 @@ namespace Presentation_Layer
             });
 
             builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
-    .AddCookie(options =>
-    {
-        options.LoginPath = "/Account/Index";
-        options.AccessDeniedPath = "/Account/AccessDenied";
-        options.Cookie.Name = "CarewellAuth";
-        options.ExpireTimeSpan = TimeSpan.FromHours(8);
-        options.SlidingExpiration = true;
-    });
+                            .AddCookie(options =>
+                            {
+                                options.LoginPath = "/Information/Index";
+                                options.AccessDeniedPath = "/Account/AccessDenied";
+                                options.Cookie.Name = "CarewellAuth";
+                                options.ExpireTimeSpan = TimeSpan.FromHours(8);
+                                options.SlidingExpiration = true;
+                            });
 
             var app = builder.Build();
             using (var scope = app.Services.CreateScope())

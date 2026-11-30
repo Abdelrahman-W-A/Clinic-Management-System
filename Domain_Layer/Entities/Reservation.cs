@@ -19,7 +19,7 @@ namespace Domain_Layer.Entities
 
         [ForeignKey(nameof(Doctor))]
         public int DoctorId { get; set; }
-        
+
         public Patient Patient { get; set; } = default!;
         public Doctor Doctor { get; set; } = default!;
 

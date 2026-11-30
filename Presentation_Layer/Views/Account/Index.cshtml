@@ -11,11 +11,12 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Staff Login | Carewell</title>
+    <link rel="icon" type="image/png" href="~/images/default-Medical-Clinic-Logo.jpg" asp-append-version="true" />
 
     <style>
         /* =========================
-                                                                                                           General
-                                                                                                        ========================= */
+                                                                                                                                                   General
+                                                                                                                                                ========================= */
 
         * {
             margin: 0;
@@ -42,8 +43,8 @@
         }
 
         /* =========================
-                                                                                                           Main Layout
-                                                                                                        ========================= */
+                                                                                                                                                   Main Layout
+                                                                                                                                                ========================= */
 
         .auth-layout {
             display: grid;
@@ -65,8 +66,8 @@
         }
 
         /* =========================
-                                                                                                           Brand
-                                                                                                        ========================= */
+                                                                                                                                                   Brand
+                                                                                                                                                ========================= */
 
         .brand {
             display: inline-flex;
@@ -93,8 +94,8 @@
         }
 
         /* =========================
-                                                                                                           Form Container
-                                                                                                        ========================= */
+                                                                                                                                                   Form Container
+                                                                                                                                                ========================= */
 
         .form-wrap {
             width: 100%;
@@ -126,8 +127,8 @@
         }
 
         /* =========================
-                                                                                                           Form Fields
-                                                                                                        ========================= */
+                                                                                                                                                   Form Fields
+                                                                                                                                                ========================= */
 
         form {
             display: flex;
@@ -177,8 +178,8 @@
         }
 
         /* =========================
-                                                                                                           Forgot Password
-                                                                                                        ========================= */
+                                                                                                                                                   Forgot Password
+                                                                                                                                                ========================= */
 
         .forgot-link {
             align-self: flex-end;
@@ -197,8 +198,8 @@
             }
 
         /* =========================
-                                                                                                           Login Button
-                                                                                                        ========================= */
+                                                                                                                                                   Login Button
+                                                                                                                                                ========================= */
 
         .primary-btn {
             width: 100%;
@@ -223,8 +224,8 @@
             }
 
         /* =========================
-                                                                                                           Messages
-                                                                                                        ========================= */
+                                                                                                                                                   Messages
+                                                                                                                                                ========================= */
 
         .alert {
             padding: 12px 14px;
@@ -253,8 +254,8 @@
         }
 
         /* =========================
-                                                                                                           Account Links
-                                                                                                        ========================= */
+                                                                                                                                                   Account Links
+                                                                                                                                                ========================= */
 
         .helper-text {
             color: var(--muted-text);
@@ -284,8 +285,8 @@
                 }
 
         /* =========================
-                                                                                                           Copyright
-                                                                                                        ========================= */
+                                                                                                                                                   Copyright
+                                                                                                                                                ========================= */
 
         .copyright {
             color: var(--muted-text);
@@ -294,8 +295,8 @@
         }
 
         /* =========================
-                                                                                                           Right Visual Section
-                                                                                                        ========================= */
+                                                                                                                                                   Right Visual Section
+                                                                                                                                                ========================= */
 
         .visual-panel {
             position: relative;
@@ -329,8 +330,8 @@
             }
 
         /* =========================
-                                                                                                           Responsive Design
-                                                                                                        ========================= */
+                                                                                                                                                   Responsive Design
+                                                                                                                                                ========================= */
 
         @@media (max-width: 900px) {
             .auth-layout {
@@ -452,34 +453,40 @@
                         Don't Have a Staff Account?
                     </a>
 
-                    <button type="submit" class="primary-btn">
-                        Log in
-                    </button>
+                    <a asp-controller="Information"
+                       asp-action="Index"
+                       class="forgot-link">
+                        <  Back To Clinic Information
+                        </a>
 
-                </form>
+                        <button type="submit" class="primary-btn">
+                            Log in
+                        </button>
 
-                <p class="helper-text">
-                    For staff only.
-                </p>
+                    </form>
 
-            </div>
+                    <p class="helper-text">
+                        For staff only.
+                    </p>
 
-        </section>
+                </div>
 
-        <aside class="visual-panel">
+            </section>
 
-            <div class="visual-copy">
-                <h2>Better care.<br />Closer to you.</h2>
+            <aside class="visual-panel">
 
-                <p>
-                    A simple way to connect patients, doctors,
-                    and the care that matters.
-                </p>
-            </div>
+                <div class="visual-copy">
+                    <h2>Better care.<br />Closer to you.</h2>
 
-        </aside>
+                    <p>
+                        A simple way to connect patients, doctors,
+                        and the care that matters.
+                    </p>
+                </div>
 
-    </main>
+            </aside>
 
-</body>
+        </main>
+
+    </body>
 </html>
