@@ -3,6 +3,7 @@ using Application_Layer.Services_Contracts;
 using Domain_Layer.Entities;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using Presentation_Layer.HelperMethods;
 
 namespace Presentation_Layer.Controllers
@@ -13,7 +14,7 @@ namespace Presentation_Layer.Controllers
         [HttpGet]
         public async Task<IActionResult> Index(CancellationToken ct)
         {
-            var doctors = await _doctorService.GetAllDoctorsAsync(ct);
+            var doctors = (await _doctorService.GetAllDoctorsAsync(ct)).OrderByDescending(d => d.Status);
             return View(doctors);
         }
 
@@ -101,31 +102,41 @@ namespace Presentation_Layer.Controllers
             UpdateDoctorDTO updateDoctorDTO,
             CancellationToken ct)
         {
-            if (!ModelState.IsValid)
+            try
+            {
+                if (!ModelState.IsValid)
+                    return View(updateDoctorDTO);
+
+                // Upload a new image only if the user selected one.
+                if (updateDoctorDTO.Image != null)
+                {
+                    updateDoctorDTO.PictureUrl = await _imageService.UploadAsync(
+                        updateDoctorDTO.Image,
+                        "Doctors");
+                }
+
+                var result = await _doctorService.UpdateDoctorAsync(
+                    id,
+                    updateDoctorDTO,
+                    ct);
+
+                if (result)
+                {
+                    TempData["SuccessMessage"] = "Doctor Updated Successfully.";
+                    return RedirectToAction(nameof(Index), new { id = 2 });
+                }
+
+                TempData["ErrorMessage"] = "Failed to Update Doctor.";
                 return View(updateDoctorDTO);
-
-            // Upload a new image only if the user selected one.
-            if (updateDoctorDTO.Image != null)
+            }
+            catch (DbUpdateConcurrencyException)
             {
-                updateDoctorDTO.PictureUrl = await _imageService.UploadAsync(
-                    updateDoctorDTO.Image,
-                    "Doctors");
+                TempData["ErrorMessage"] =
+        "This doctor was modified by another user. Please reload the page and try again.";
+
+                return RedirectToAction(nameof(Index));
             }
 
-            var result = await _doctorService.UpdateDoctorAsync(
-                id,
-                updateDoctorDTO,
-                ct);
-
-            if (result)
-            {
-                TempData["SuccessMessage"] = "Doctor Updated Successfully.";
-                return RedirectToAction(nameof(Index), new { id = 2 });
-            }
-
-            TempData["ErrorMessage"] = "Failed to Update Doctor.";
-            return View(updateDoctorDTO);
         }
-
     }
 }

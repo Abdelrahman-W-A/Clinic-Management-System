@@ -13,7 +13,8 @@ namespace Application_Layer.DTOs.DoctorDTOs
         public string Name { get; set; } = default!;
         public string About { get; set; } = default!;
         public int ExperienceYears { get; set; }
-        public List<DoctorWorkingHoursDTO> WorkingHours { get; set; } = new(); public DateOnly BirthDate { get; set; } = default!;
+        public List<DoctorWorkingHoursDTO> WorkingHours { get; set; } = new();
+        public DateOnly BirthDate { get; set; } = default!;
         public string FieldOfStudy { get; set; } = default!;
         public DateTime CreatedAt { get; set; }
         public decimal Cost { get; set; } = default!;
@@ -21,5 +22,7 @@ namespace Application_Layer.DTOs.DoctorDTOs
         public string PhoneNumber { get; set; } = default!;
         public string Email { get; set; } = default!;
         public DateOnly ClinicJoiningDate { get; set; }
+        public byte[] RowVersion { get; set; } = [];
+
     }
 }

@@ -8,15 +8,15 @@ namespace Application_Layer.Services_Contracts
 {
     public interface IAccountSerivces
     {
-        public Task<int> CreateAccountAsync(CreateAccountDTO createAccountDTO);
-        public Task<bool> LoginAsync(LoginDTO loginDTO);
-        public Task<Users?> FindByEmailAsync(string email);
+        public Task<int> CreateAccountAsync(CreateAccountDTO createAccountDTO, CancellationToken ct = default);
+        public Task<bool> LoginAsync(LoginDTO loginDTO, CancellationToken ct = default);
+        public Task<Users?> FindByEmailAsync(string email, CancellationToken ct = default);
         public Task<string> GeneratePasswordResetTokenAsync(Users user);
         public Task<bool> ResetPasswordAsync(string email, string token, string newPassword);
-        public Task<UserDetailsDTO?> GetUserByIdAsync(int id);
-        public Task<int> UpdateAccount(int id, UpdateAccountDTO updateAccountDTO);
-        public Task<IEnumerable<UserDetailsDTO>?> GetAllUsersAsync();
+        public Task<UserDetailsDTO?> GetUserByIdAsync(int id, CancellationToken ct = default);
+        public Task<int> UpdateAccount(int id, UpdateAccountDTO updateAccountDTO, CancellationToken ct = default);
+        public Task<IEnumerable<UserDetailsDTO>?> GetAllUsersAsync(CancellationToken ct = default);
 
-        public Task<bool> DeleteUserAsync(int id, CancellationToken ct);
+        public Task<bool> DeleteUserAsync(int id, CancellationToken ct = default);
     }
 }

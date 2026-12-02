@@ -43,9 +43,9 @@
 
             <nav class="navigation">
 
-                <a asp-controller="Patient"
+                <a asp-controller="Overview"
                    asp-action="Index"
-                   class="nav-link @(IsActive("Patient", "Index") ? "active" : "")">
+                   class="nav-link @(IsActive("Overview", "Index") ? "active" : "")">
                     <span class="nav-icon">▦</span>
                     Overview
                 </a>
@@ -64,9 +64,9 @@
                     Patients
                 </a>
 
-                <a asp-controller="Patient"
+                <a asp-controller="Reservation"
                    asp-action="Index"
-                   class="nav-link @(IsActive("Patient") ? "active" : "")">
+                   class="nav-link @(IsActive("Reservation") ? "active" : "")">
                     <span class="nav-icon">▣</span>
                     Reservations
                 </a>
@@ -131,7 +131,7 @@
                 </div>
 
                 <div class="admin-info">
-                    <strong>Hello, </strong>
+                    <strong>Hello, @User.Identity.Name</strong>
                     <span>Welcome back</span>
                 </div>
 

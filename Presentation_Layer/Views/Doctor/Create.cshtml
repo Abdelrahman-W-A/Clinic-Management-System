@@ -129,23 +129,27 @@
                             </div>
 
                             
-                            <!-- Working Hours -->
-                            <div class="col-12 mt-4">
-                                <div class="d-flex justify-content-between align-items-center">
-                                    <h5 class="fw-semibold mb-0">Working Hours</h5>
-                                    <button type="button" class="btn btn-sm btn-outline-primary"
-                                            id="addWorkingHour">
-                                        <i class="bi bi-plus-lg"></i> Add Day
-                                    </button>
-                                </div>
-                                <hr />
-                            </div>
+                           <!-- Working Hours -->
+<div class="col-12 mt-4">
+    <div class="d-flex justify-content-between align-items-center">
+        <h5 class="fw-semibold mb-0">Working Hours</h5>
 
-                            <div class="col-12">
-                                <div id="workingHoursContainer">
-                                    <!-- Working hour rows will be added here -->
-                                </div>
-                            </div>
+        <button type="button" id="addWorkingHour"
+                class="btn btn-sm btn-outline-primary">
+            <i class="bi bi-plus-lg"></i> Add Day
+        </button>
+    </div>
+    <hr />
+</div>
+
+<div class="col-12">
+    <div class="working-hours-wrapper">
+
+        <div id="workingHoursContainer">
+        </div>
+
+    </div>
+</div>
 
 
                             <!-- Profile Image -->
@@ -220,6 +224,7 @@
         });
 
     
+        
         document.addEventListener("DOMContentLoaded", function() {
 
             const container = document.getElementById("workingHoursContainer");
@@ -235,68 +240,172 @@
                 "Saturday"
             ];
 
-            let index = 0;
+            function reindexRows() {
+
+                const rows = container.querySelectorAll(".working-hour-row");
+
+                rows.forEach((row, index) => {
+
+                    row.querySelectorAll("select, input").forEach(input => {
+
+                        input.name = input.name.replace(
+                            /WorkingHours\[\d+\]/,
+                            `WorkingHours[${index}]`
+                        );
+
+                    });
+
+                });
+            }
 
             function addWorkingHour() {
 
                 const row = document.createElement("div");
 
-                row.className = "row g-3 align-items-end mb-3 p-3 border rounded-3";
+                row.className = "row g-3 align-items-end mb-3 p-3 border rounded-3 working-hour-row";
 
                 row.innerHTML = `
-            <div class="col-md-4">
-                <label class="form-label fw-semibold">Day</label>
-                <select name="WorkingHours[${index}].DayOfWeek"
-                        class="form-select" required>
-                    <option value="">Select Day</option>
-                    ${days.map((day, i) =>
-                    `
-                    <option value="${i}">${day}</option>`
+                            <div class="col-md-4">
+                                <label class="form-label fw-semibold">Day</label>
+                                <select class="form-select" name="WorkingHours[0].DayOfWeek" required>
+                                    <option value="">Select Day</option>
+                                    ${days.map((day, i) =>
+                    `<option value="${i + 1}">${day}</option>`
                 ).join("")}
-                </select>
-            </div>
+                                </select>
+                            </div>
 
-            <div class="col-md-3">
-                <label class="form-label fw-semibold">Start Time</label>
-                <input type="time"
-                       name="WorkingHours[${index}].StartTime"
-                       class="form-control" required />
-            </div>
+                            <div class="col-md-3">
+                                <label class="form-label fw-semibold">Start Time</label>
+                                <input type="time"
+                                       name="WorkingHours[0].StartTime"
+                                       class="form-control" required />
+                            </div>
 
-            <div class="col-md-3">
-                <label class="form-label fw-semibold">End Time</label>
-                <input type="time"
-                       name="WorkingHours[${index}].EndTime"
-                       class="form-control" required />
-            </div>
+                            <div class="col-md-3">
+                                <label class="form-label fw-semibold">End Time</label>
+                                <input type="time"
+                                       name="WorkingHours[0].EndTime"
+                                       class="form-control" required />
+                            </div>
 
-            <div class="col-md-2">
-                <button type="button"
-                        class="btn btn-outline-danger w-100 remove-hour">
-                    <i class="bi bi-trash"></i>
-                </button>
-            </div>
-            `;
+                            <div class="col-md-2">
+                                <button type="button"
+                                        class="btn btn-outline-danger w-100 remove-hour">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </div>
+                        `;
 
                 container.appendChild(row);
-                index++;
+
+                reindexRows();
             }
 
             addButton.addEventListener("click", addWorkingHour);
 
             container.addEventListener("click", function(event) {
+
                 const button = event.target.closest(".remove-hour");
 
                 if (button) {
-                    button.closest(".row").remove();
+                    button.closest(".working-hour-row").remove();
+                    reindexRows();
                 }
+
             });
 
-            // Add the first working-hours row automatically.
             addWorkingHour();
         });
 
+        function updateAvailableDays() {
+
+    const selects = container.querySelectorAll(".working-day-select");
+
+    const selectedDays = Array.from(selects)
+        .map(select => select.value)
+        .filter(value => value !== "");
+
+    selects.forEach(select => {
+
+        Array.from(select.options).forEach(option => {
+
+            if (option.value === "") return;
+
+            option.disabled =
+                selectedDays.includes(option.value) &&
+                select.value !== option.value;
+
+        });
+
+    });
+}
 
     </script>
     <partial name="_ValidationScriptsPartial" />
 }
+
+<style>
+
+    .working-hours-wrapper {
+        width: 100%;
+    }
+
+    .working-hours-header,
+    .working-hours-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr 45px;
+        gap: 16px;
+        align-items: center;
+    }
+
+    .working-hours-header {
+        color: #777;
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: .5px;
+        padding: 0 0 12px;
+    }
+
+    .working-hours-row {
+        margin-bottom: 16px;
+    }
+
+    .working-day-select {
+        height: 43px;
+        border: 1px solid #dedede;
+        border-radius: 9px;
+        font-size: 14px;
+    }
+
+    .working-time {
+        height: 43px;
+        border: 1px solid #dedede;
+        border-radius: 9px;
+        padding: 8px 14px;
+        color: #555;
+        font-size: 14px;
+        background-color: #fff;
+    }
+
+    .working-time:focus,
+    .working-day-select:focus {
+        border-color: #267b9b;
+        box-shadow: 0 0 0 3px rgba(38, 123, 155, .12);
+    }
+
+    @@media (max-width: 576px) {
+
+        .working-hours-header,
+        .working-hours-row {
+            grid-template-columns: .9fr 1fr 1fr 35px;
+            gap: 8px;
+        }
+
+        .working-time {
+            padding: 6px;
+            font-size: 12px;
+        }
+    }
+
+</style>

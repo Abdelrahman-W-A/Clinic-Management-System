@@ -435,6 +435,32 @@
             </div>
         </div>
 
+        <div class="stats-card">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="stats-label">Total Registered Active Users</div>
+                    <div class="stats-value">@Model.Count(u => u.IsActive)</div>
+                </div>
+
+                <div class="stats-icon badge bg-success-subtle">
+                    <i class="bi bi-people"></i>
+                </div>
+            </div>
+        </div>
+
+        <div class="stats-card">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="stats-label">Total Registered Inactive Users</div>
+                    <div class="stats-value">@Model.Count(u => !u.IsActive)</div>
+                </div>
+
+                <div class="stats-icon badge bg-danger-subtle">
+                    <i class="bi bi-people"></i>
+                </div>
+            </div>
+        </div>
+
         <!-- Users Table -->
         <div class="users-card">
 
@@ -459,6 +485,7 @@
                             <tr>
                                 <th>User</th>
                                 <th>User ID</th>
+                                <th>Status</th>
                                 <th>Actions</th>
                             </tr>
                         </thead>
@@ -479,9 +506,6 @@
                                                 <div class="user-name">
                                                     @user.Name
                                                 </div>
-                                                <div class="user-email">
-                                                    @user.Email
-                                                </div>
                                             </div>
                                         </div>
                                     </td>
@@ -490,6 +514,21 @@
                                         <span class="text-secondary">
                                             #@user.Id
                                         </span>
+                                    </td>
+
+                                    <td>
+                                        @if (user.IsActive)
+                                        {
+                                            <span class="badge bg-success-subtle text-success px-3 py-2">
+                                                Active
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-danger-subtle text-danger px-3 py-2">
+                                                Inactive
+                                            </span>
+                                        }
                                     </td>
 
                                     <td>

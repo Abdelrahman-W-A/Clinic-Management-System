@@ -30,6 +30,8 @@
         public List<ClinicWorkingHoursViewModel> WorkingHours { get; set; } = new();
 
         public bool IsClosed { get; set; }
+
+        public string RowVersion { get; set; } = default!;
     }
 
 }

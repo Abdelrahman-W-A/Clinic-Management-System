@@ -16,6 +16,8 @@ namespace Presentation_Layer.Controllers
         {
             var clinic = await _clinicService.GetClinicAsync(ct) ?? new ClinicDetailsDTO();
             var viewModel = _mapper.Map<ClinicDetailsDTO, ClinicInformationViewModel>(clinic);
+            viewModel.RowVersion = Convert.ToBase64String(clinic.RowVersion);
+
             return View(viewModel);
         }
     }

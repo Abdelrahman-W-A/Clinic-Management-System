@@ -1,39 +1,388 @@
-﻿@{
-    ViewData["Title"] = "Under Progress";
-    Layout = "_Layout";
+﻿
+@model IEnumerable<Application_Layer.DTOs.PatientDTOs.PatientDTO>
+
+@{
+    ViewData["Title"] = "Patients";
 }
 
-<div class="container d-flex justify-content-center align-items-center min-vh-75">
-    <div class="text-center p-5">
+<!-- Delete Confirmation Modal -->
+<div class="modal fade"
+     id="deletePatientModal"
+     tabindex="-1"
+     aria-hidden="true">
 
-        <div class="mb-4">
-            <i class="bi bi-cone-striped text-warning" style="font-size: 5rem;"></i>
+    <div class="modal-dialog modal-dialog-centered">
+
+        <div class="modal-content border-0 shadow rounded-4">
+
+            <!-- Header -->
+            <div class="modal-header border-0">
+                <h5 class="modal-title fw-bold">
+                    <i class="bi bi-exclamation-triangle text-danger me-2"></i>
+                    Confirm Deletion
+                </h5>
+
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="modal">
+                </button>
+            </div>
+
+            <!-- Body -->
+            <div class="modal-body text-center py-4">
+
+                <i class="bi bi-trash3 text-danger"
+                   style="font-size: 3.5rem;"></i>
+
+                <h5 class="mt-3 fw-bold">
+                    Are you sure?
+                </h5>
+
+                <p class="text-muted mb-0">
+                    You are about to delete
+                    <strong id="patientName" class="text-dark"></strong>.
+
+                    This patient will be removed from the active patients list.
+                </p>
+
+            </div>
+
+            <!-- Footer -->
+            <div class="modal-footer border-0 justify-content-center">
+
+                <button type="button"
+                        class="btn btn-light border px-4"
+                        data-bs-dismiss="modal">
+                    Cancel
+                </button>
+
+                <form id="deletePatientForm"
+                      method="post">
+
+                    @Html.AntiForgeryToken()
+
+                    <button type="submit"
+                            class="btn btn-danger px-4">
+                        <i class="bi bi-trash me-1"></i>
+                        Yes, Delete
+                    </button>
+
+                </form>
+
+            </div>
+
         </div>
-
-        <h1 class="fw-bold mb-3">Page Under Progress</h1>
-
-        <p class="text-muted fs-5 mb-4">
-            We're currently working on this page to improve your experience.
-            Please check back later!
-        </p>
-
-        <a asp-controller="Information"
-           asp-action="Index"
-           class="btn btn-primary px-4 py-2">
-            <i class="bi bi-arrow-left me-2"></i>
-            Return to Information
-        </a>
 
     </div>
 </div>
 
-<style>
-    .min-vh-75 {
-        min-height: 75vh;
+<div class="container-fluid py-4">
+
+    <!-- Header -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+        <div>
+            <h2 class="fw-bold mb-1">Patients</h2>
+            <p class="text-muted mb-0">
+                Manage and view clinic patients.
+            </p>
+        </div>
+
+        <a asp-action="Create" class="btn btn-primary px-3">
+            <i class="bi bi-plus-lg me-1"></i>
+            Add New Patient
+        </a>
+    </div>
+
+    <!-- Success Message -->
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show shadow-sm"
+             role="alert">
+            <i class="bi bi-check-circle-fill me-2"></i>
+            @TempData["SuccessMessage"]
+
+            <button type="button" class="btn-close"
+                    data-bs-dismiss="alert"></button>
+        </div>
     }
 
-    .under-progress-container {
-        text-align: center;
-        padding: 60px 20px;
+    <!-- Error Message -->
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show shadow-sm"
+             role="alert">
+            <i class="bi bi-exclamation-triangle-fill me-2"></i>
+            @TempData["ErrorMessage"]
+
+            <button type="button" class="btn-close"
+                    data-bs-dismiss="alert"></button>
+        </div>
     }
-</style>
+
+    <!-- Patients Card -->
+    <div class="card border-0 shadow-sm rounded-3">
+
+        <div class="card-header bg-white border-0 p-4">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+
+                <div>
+                    <h5 class="fw-semibold mb-1">All Patients</h5>
+                    <p class="text-muted small mb-0">
+                        Total registered patients:
+                        <strong>@(Model?.Count() ?? 0)</strong>
+                    </p>
+                </div>
+
+<input type="search"
+       id="patientSearch"
+       class="form-control ps-5"
+       placeholder="Search by name, ID, phone, or email..."
+       autocomplete="off" />
+
+            </div>
+        </div>
+
+        <div class="card-body p-0">
+
+            @if (Model != null && Model.Any())
+            {
+                <div class="table-responsive">
+
+                    <table class="table align-middle table-hover mb-0"
+                           id="patientsTable">
+
+                        <thead class="table-light">
+                            <tr>
+                                <th class="ps-4">Patient</th>
+                                <th>Phone Number</th>
+                                <th>Email</th>
+                                <th>Birth Date</th>
+                                <th>Age</th>
+                                <th>Registered On</th>
+                                <th class="text-center">Edit Action</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            @foreach (var patient in Model)
+                            {
+                                <tr>
+
+                                    <!-- Patient -->
+                                    <td class="ps-4">
+                                                <div class="d-flex align-items-center gap-3">
+
+                                                    <img src="@(string.IsNullOrWhiteSpace(patient.PhotoUrl)
+                                                        ? Url.Content("~/images/default-doctor.png")
+                                                        : Url.Action("Get", "Images", new { path = patient.PhotoUrl }))"
+                                                         alt="@patient.Name"
+                                                         width="55"
+                                                         height="55"
+                                                         class="rounded-circle"
+                                                         style="object-fit: cover;" />
+
+                                                    <div>
+                                                        <div class="fw-semibold">@patient.Name</div>
+                                                        <small class="text-muted">Patient #PT-@patient.Id</small>
+                                                    </div>
+
+                                                </div>
+                                    </td>
+
+                                    @* <!-- Phone --> *@
+                                    <td>
+                                        @if (!string.IsNullOrWhiteSpace(patient.PhoneNumber))
+                                        {
+                                            <span>
+                                                <i class="bi bi-telephone text-primary me-1"></i>
+                                                @patient.PhoneNumber
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">Not provided</span>
+                                        }
+                                    </td>
+
+                                    @* <!-- Email --> *@
+                                    <td>
+                                        @if (!string.IsNullOrWhiteSpace(patient.Email))
+                                        {
+                                            <span>
+                                                <i class="bi bi-envelope text-primary me-1"></i>
+                                                @patient.Email
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">Not provided</span>
+                                        }
+                                    </td>
+
+                                    @* <!-- Birth Date --> *@
+                                    <td>
+                                        @patient.BirthDate.ToString("dd MMM yyyy")
+                                    </td>
+
+                                    @* <!-- Age --> *@
+                                    <td>
+                                        <span class="badge bg-primary-subtle text-primary px-3 py-2">
+                                            @patient.Age years
+                                        </span>
+                                    </td>
+
+                                    @* <!-- Clinic Joining Date --> *@
+                                    <td>
+                                        @patient.ClinicJoiningDate.ToString("dd MMM yyyy")
+                                    </td>
+
+                                    @* <!-- Actions --> *@
+                                    <td>
+                                        <div class="d-flex justify-content-center gap-2">
+
+                                            <a asp-action="Edit"
+                                               asp-route-id="@patient.Id"
+                                               class="btn btn-sm btn-outline-primary"
+                                               title="Edit Patient">
+                                                <i class="bi bi-pencil-square"></i>
+                                            </a>
+
+
+                                              @* <-- Delete --> *@
+                                            <button type="button"
+                                                    class="btn btn-sm btn-outline-danger"
+                                                    title="Delete Patient"
+                                                    data-bs-toggle="modal"
+                                                    data-bs-target="#deletePatientModal"
+                                                    data-id="@patient.Id"
+                                                    data-name="@patient.Name">
+
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+
+                                        </div>
+                                    </td>
+
+                                </tr>
+                            }
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+                <!-- No Search Results -->
+                <div id="noSearchResults" class="text-center py-5 d-none">
+                    <i class="bi bi-search text-muted fs-1"></i>
+                    <h6 class="fw-semibold mt-3">No patients found</h6>
+                    <p class="text-muted mb-0">
+                        Try searching with a different name, email, or phone number.
+                    </p>
+                </div>
+            }
+            else
+            {
+                <div class="text-center py-5">
+                    <i class="bi bi-people text-muted" style="font-size: 55px;"></i>
+
+                    <h5 class="fw-semibold mt-3">No Patients Yet</h5>
+
+                    <p class="text-muted mb-3">
+                        Start by adding your first patient to the clinic.
+                    </p>
+
+                    <a asp-action="Create" class="btn btn-primary">
+                        <i class="bi bi-plus-lg me-1"></i>
+                        Add First Patient
+                    </a>
+                </div>
+            }
+
+        </div>
+    </div>
+
+</div>
+
+
+
+@section Scripts {
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+
+            const searchInput = document.getElementById("patientSearch");
+            const table = document.getElementById("patientsTable");
+            const noResults = document.getElementById("noSearchResults");
+
+            if (!searchInput || !table || !noResults) {
+                console.error("Patient search elements were not found.");
+                return;
+            }
+
+            const rows = Array.from(table.querySelectorAll("tbody tr"));
+
+            searchInput.addEventListener("input", function () {
+
+                const searchValue = this.value
+                    .toLowerCase()
+                    .trim();
+
+                let visibleCount = 0;
+
+                rows.forEach(row => {
+
+                    const rowText = row.innerText.toLowerCase();
+
+                    const matches = rowText.includes(searchValue);
+
+                    row.hidden = !matches;
+
+                    if (matches) {
+                        visibleCount++;
+                    }
+                });
+
+                const hasResults = visibleCount > 0;
+
+                table.classList.toggle("d-none", !hasResults);
+                noResults.classList.toggle("d-none", hasResults);
+
+            });
+
+            // Auto-dismiss alerts
+            document.querySelectorAll(".alert-dismissible").forEach(alert => {
+
+                setTimeout(() => {
+                    if (typeof bootstrap !== "undefined") {
+                        bootstrap.Alert.getOrCreateInstance(alert).close();
+                    }
+                }, 5000);
+
+            });
+
+        });
+
+        // Delete Patient Confirmation
+const deleteModal = document.getElementById("deletePatientModal");
+
+if (deleteModal) {
+
+    deleteModal.addEventListener("show.bs.modal", function (event) {
+
+        const button = event.relatedTarget;
+
+        const patientId = button.getAttribute("data-id");
+        const patientName = button.getAttribute("data-name");
+
+        document.getElementById("patientName").textContent = patientName;
+
+        document.getElementById("deletePatientForm").action =
+            `/Patient/Delete/${encodeURIComponent(patientId)}`;
+    });
+}
+
+    </script>
+}
+
+

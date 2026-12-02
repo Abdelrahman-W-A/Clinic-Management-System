@@ -11,5 +11,8 @@ namespace Domain_Layer.Contracts
     {
         Task<int> SaveChangesAsync(CancellationToken ct = default);
         IGenericRepo<TEntity> GetGenericRepo<TEntity>() where TEntity : BaseEntity;
+        void SetOriginalRowVersion<TEntity>(
+    TEntity entity,
+    byte[] rowVersion) where TEntity : class;
     }
 }

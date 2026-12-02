@@ -9,7 +9,7 @@ namespace Presentation_Layer.Data
         {
             var accountService = serviceProvider.GetRequiredService<IAccountSerivces>();
 
-            const string email = "Default@gmail.com";
+            const string email = "default@gmail.com";
 
             // Check if the default user already exists
             var existingUser = await accountService.FindByEmailAsync(email);

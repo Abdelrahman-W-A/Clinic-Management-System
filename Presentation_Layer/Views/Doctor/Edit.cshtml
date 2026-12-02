@@ -35,6 +35,9 @@
             <form asp-action="Edit" method="post"
                   enctype="multipart/form-data">
 
+                          <input type="hidden" asp-for="RowVersion" />
+
+
                 @Html.AntiForgeryToken()
 
                 <div asp-validation-summary="ModelOnly"
@@ -140,59 +143,72 @@
 
                 </div>
 
-                <!-- Working Hours -->
-                <div class="col-12 mt-4">
-                    <div class="d-flex justify-content-between align-items-center">
-                        <h5 class="fw-semibold mb-0">Working Hours</h5>
+               
+<!-- Working Hours -->
+<div class="col-12 mt-4">
+    <div class="d-flex justify-content-between align-items-center">
+        <h5 class="fw-semibold mb-0">Working Hours</h5>
 
-                        <button type="button" id="addWorkingHour"
-                                class="btn btn-sm btn-outline-primary">
-                            <i class="bi bi-plus-lg"></i> Add Day
-                        </button>
-                    </div>
-                    <hr />
+        <button type="button" id="addWorkingHour"
+                class="btn btn-sm btn-outline-primary">
+            <i class="bi bi-plus-lg"></i> Add Day
+        </button>
+    </div>
+    <hr />
+</div>
+
+<div class="working-hours-wrapper">
+
+    <div class="working-hours-header">
+        <div>DAY</div>
+        <div>OPENS</div>
+        <div>CLOSES</div>
+        <div></div>
+    </div>
+
+    <div id="workingHoursContainer">
+
+        @for (int i = 0; i < Model.WorkingHours.Count; i++)
+        {
+            <div class="working-hours-row">
+
+                <div class="working-day">
+                    @Model.WorkingHours[i].DayOfWeek
+
+                    <input type="hidden"
+                           name="WorkingHours[@i].DayOfWeek"
+                           value="@((int)Model.WorkingHours[i].DayOfWeek)" />
                 </div>
 
-                <div id="workingHoursContainer">
-
-                    @for (int i = 0; i < Model.WorkingHours.Count; i++)
-                    {
-                        <div class="row g-3 align-items-end mb-3 p-3 border rounded-3 working-hour-row">
-
-                            <div class="col-md-4">
-                                <label class="form-label fw-semibold">Day</label>
-
-                                <select asp-for="WorkingHours[i].DayOfWeek"
-                                        asp-items="Html.GetEnumSelectList<DayOfWeek>()"
-                                        class="form-select">
-                                </select>
-                            </div>
-
-                            <div class="col-md-3">
-                                <label class="form-label fw-semibold">Start Time</label>
-                                <input asp-for="WorkingHours[i].StartTime"
-                                       type="time" class="form-control"
-                                       value="@Model.WorkingHours[i].StartTime.ToString("HH:mm")" />
-                            </div>
-
-                            <div class="col-md-3">
-                                <label class="form-label fw-semibold">End Time</label>
-                                <input asp-for="WorkingHours[i].EndTime"
-                                       type="time" class="form-control"
-                                       value="@Model.WorkingHours[i].EndTime.ToString("HH:mm")" />
-                            </div>
-
-                            <div class="col-md-2">
-                                <button type="button"
-                                        class="btn btn-outline-danger w-100 remove-hour">
-                                    <i class="bi bi-trash"></i>
-                                </button>
-                            </div>
-
-                        </div>
-                    }
-
+                <div>
+                    <input type="time"
+                           name="WorkingHours[@i].StartTime"
+                           value="@Model.WorkingHours[i].StartTime.ToString("HH:mm")"
+                           class="form-control working-time"
+                           required />
                 </div>
+
+                <div>
+                    <input type="time"
+                           name="WorkingHours[@i].EndTime"
+                           value="@Model.WorkingHours[i].EndTime.ToString("HH:mm")"
+                           class="form-control working-time"
+                           required />
+                </div>
+
+                <div>
+                    <button type="button"
+                            class="btn btn-outline-danger remove-working-hour">
+                        <i class="bi bi-trash"></i>
+                    </button>
+                </div>
+
+            </div>
+        }
+
+    </div>
+</div>
+
 
                 <!-- Profile Image -->
                 <div class="col-12 mt-4">
@@ -269,107 +285,202 @@
     </div>
 </div>
 
+
 @section Scripts {
 
-    <script>
-        document.addEventListener("DOMContentLoaded", function() {
+   <script>
+    document.addEventListener("DOMContentLoaded", function () {
 
-            const container = document.getElementById("workingHoursContainer");
-            const addButton = document.getElementById("addWorkingHour");
+        const container = document.getElementById("workingHoursContainer");
+        const addButton = document.getElementById("addWorkingHour");
 
-            const days = [
-                "Sunday", "Monday", "Tuesday", "Wednesday",
-                "Thursday", "Friday", "Saturday"
-            ];
+        const days = [
+            "Sunday",
+            "Monday",
+            "Tuesday",
+            "Wednesday",
+            "Thursday",
+            "Friday",
+            "Saturday"
+        ];
 
-            function reindexRows() {
-                const rows = container.querySelectorAll(".working-hour-row");
+        // Reindex all rows
+        function reindexRows() {
 
-                rows.forEach((row, index) => {
-                    row.querySelectorAll("[name]").forEach(input => {
-                        input.name = input.name.replace(
-                            /WorkingHours\[\d+\]/g,
-                            `WorkingHours[${index}]`
-                        );
-                    });
+            const rows = container.querySelectorAll(".working-hours-row");
 
-                    row.querySelectorAll("[id]").forEach(input => {
-                        input.id = input.id.replace(
-                            /WorkingHours_\d+__/g,
-                            `WorkingHours_${index}__`
-                        );
-                    });
+            rows.forEach((row, index) => {
+
+                row.querySelectorAll("[name]").forEach(input => {
+
+                    input.name = input.name.replace(
+                        /WorkingHours\[\d+\]/g,
+                        `WorkingHours[${index}]`
+                    );
+
                 });
-            }
 
-            function addWorkingHour() {
-
-                const index = container.querySelectorAll(".working-hour-row").length;
-
-                const row = document.createElement("div");
-                row.className = "row g-3 align-items-end mb-3 p-3 border rounded-3 working-hour-row";
-
-                row.innerHTML = `
-                                    <div class="col-md-4">
-                                        <label class="form-label fw-semibold">Day</label>
-                                        <select name="WorkingHours[${index}].DayOfWeek"
-                                                class="form-select" required>
-                                            <option value="">Select Day</option>
-                                            ${days.map((day, i) =>
-                    `<option value="${i}">${day}</option>`
-                ).join("")}
-                                        </select>
-                                    </div>
-
-                                    <div class="col-md-3">
-                                        <label class="form-label fw-semibold">Start Time</label>
-                                        <input type="time"
-                                               name="WorkingHours[${index}].StartTime"
-                                               class="form-control" required />
-                                    </div>
-
-                                    <div class="col-md-3">
-                                        <label class="form-label fw-semibold">End Time</label>
-                                        <input type="time"
-                                               name="WorkingHours[${index}].EndTime"
-                                               class="form-control" required />
-                                    </div>
-
-                                    <div class="col-md-2">
-                                        <button type="button"
-                                                class="btn btn-outline-danger w-100 remove-hour">
-                                            <i class="bi bi-trash"></i>
-                                        </button>
-                                    </div>
-                                `;
-
-                container.appendChild(row);
-            }
-
-            addButton.addEventListener("click", addWorkingHour);
-
-            container.addEventListener("click", function(event) {
-                const button = event.target.closest(".remove-hour");
-
-                if (button) {
-                    button.closest(".working-hour-row").remove();
-                    reindexRows();
-                }
             });
+        }
 
-            container.closest("form").addEventListener("submit", function() {
+        // Add a new working day
+        function addWorkingHour() {
+
+            const index = container.querySelectorAll(".working-hours-row").length;
+
+            const row = document.createElement("div");
+
+            row.className = "working-hours-row";
+
+            row.innerHTML = `
+                <div>
+                    <select name="WorkingHours[${index}].DayOfWeek"
+                            class="form-select working-day-select"
+                            required>
+
+                        <option value="">Select Day</option>
+
+                        ${days.map((day, i) =>
+                            `<option value="${i + 1}">${day}</option>`
+                        ).join("")}
+
+                    </select>
+                </div>
+
+                <div>
+                    <input type="time"
+                           name="WorkingHours[${index}].StartTime"
+                           class="form-control working-time"
+                           required />
+                </div>
+
+                <div>
+                    <input type="time"
+                           name="WorkingHours[${index}].EndTime"
+                           class="form-control working-time"
+                           required />
+                </div>
+
+                <div>
+                    <button type="button"
+                            class="btn btn-outline-danger remove-working-hour">
+                        <i class="bi bi-trash"></i>
+                    </button>
+                </div>
+            `;
+
+            container.appendChild(row);
+
+            reindexRows();
+        }
+
+        // Add button
+        addButton.addEventListener("click", addWorkingHour);
+
+        // Remove button
+        container.addEventListener("click", function (event) {
+
+            const button = event.target.closest(".remove-working-hour");
+
+            if (button) {
+
+                button.closest(".working-hours-row").remove();
+
                 reindexRows();
-            });
+            }
+        });
 
-            // Auto-dismiss alerts after 5 seconds
-            document.querySelectorAll(".alert-dismissible").forEach(alert => {
-                setTimeout(() => {
-                    bootstrap.Alert.getOrCreateInstance(alert).close();
-                }, 5000);
-            });
+        // Reindex before submitting
+        container.closest("form").addEventListener("submit", function () {
+            reindexRows();
+        });
+
+        // Auto-dismiss alerts
+        document.querySelectorAll(".alert-dismissible").forEach(alert => {
+
+            setTimeout(() => {
+                bootstrap.Alert.getOrCreateInstance(alert).close();
+            }, 5000);
 
         });
-    </script>
+
+    });
+</script>
 
     <partial name="_ValidationScriptsPartial" />
 }
+
+<style>
+
+.working-hours-wrapper {
+    width: 100%;
+}
+
+.working-hours-header,
+.working-hours-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr 45px;
+    gap: 16px;
+    align-items: center;
+}
+
+.working-hours-header {
+    color: #777;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: .5px;
+    padding: 0 0 12px;
+}
+
+.working-hours-row {
+    margin-bottom: 16px;
+}
+
+.working-day {
+    font-size: 14px;
+    font-weight: 600;
+    color: #292929;
+    padding-left: 2px;
+}
+
+.working-day-select {
+    height: 43px;
+    border: 1px solid #dedede;
+    border-radius: 9px;
+    font-size: 14px;
+}
+
+.working-time {
+    height: 43px;
+    border: 1px solid #dedede;
+    border-radius: 9px;
+    padding: 8px 14px;
+    color: #555;
+    font-size: 14px;
+    background-color: #fff;
+}
+
+.working-time:focus,
+.working-day-select:focus {
+    border-color: #267b9b;
+    box-shadow: 0 0 0 3px rgba(38, 123, 155, .12);
+}
+
+@@media (max-width: 576px) {
+
+    .working-hours-header,
+    .working-hours-row {
+        grid-template-columns: .9fr 1fr 1fr 35px;
+        gap: 8px;
+    }
+
+    .working-day {
+        font-size: 12px;
+    }
+
+    .working-time {
+        padding: 6px;
+        font-size: 12px;
+    }
+}
+</style>

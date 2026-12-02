@@ -1,6 +1,7 @@
 ﻿using Domain_Layer.Contracts;
 using Domain_Layer.Entities;
 using Infrastructure_layer;
+using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -26,5 +27,15 @@ namespace Infrastructure_Layer.Repos
         }
 
         public async Task<int> SaveChangesAsync(CancellationToken ct = default) => await dbContext.SaveChangesAsync(ct);
+
+        public void SetOriginalRowVersion<TEntity>(
+    TEntity entity,
+    byte[] rowVersion) where TEntity : class
+        {
+            dbContext.Entry(entity)
+                .Property("RowVersion")
+                .OriginalValue = rowVersion;
+        }
+
     }
 }

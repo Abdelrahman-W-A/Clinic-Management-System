@@ -32,6 +32,7 @@ namespace Presentation_Layer
 
 
             builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
+            builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
             builder.Services.AddScoped<IClinicService, ClinicService>();
             builder.Services.AddScoped<IDoctorService, DoctorService>();
             builder.Services.AddScoped<ImageService>();
@@ -41,7 +42,9 @@ namespace Presentation_Layer
             builder.Services.AddAutoMapper(a => a.AddProfile<AccountMappingConfigurations>());
             builder.Services.AddAutoMapper(a => a.AddProfile<UserMappingConfigurations>());
             builder.Services.AddScoped<IEmailService, EmailService>();
+            builder.Services.AddScoped<IPatientService, PatientService>();
             builder.Services.Configure<EmailSettings>(builder.Configuration.GetSection("EmailSettings"));
+            builder.Services.AddHttpContextAccessor();
 
             builder.Services.AddControllersWithViews(options =>
             {

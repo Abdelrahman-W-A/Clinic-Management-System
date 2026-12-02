@@ -21,5 +21,7 @@ namespace Application_Layer.DTOs.ClinicDTOs
         public DateTime CreatedAt { get; set; }
         public int? UpdatedBy { get; set; }
         public DateTime? UpdatedAt { get; set; }
+        public byte[] RowVersion { get; set; } = default!;
+
     }
 }

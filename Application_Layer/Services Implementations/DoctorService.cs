@@ -1,4 +1,5 @@
 ﻿using Application_Layer.DTOs.DoctorDTOs;
+using Application_Layer.DTOs.PatientDTOs;
 using Application_Layer.Services_Contracts;
 using Domain_Layer.Contracts;
 using Domain_Layer.Entities;
@@ -7,7 +8,7 @@ using System.Text.RegularExpressions;
 
 namespace Application_Layer.Services_Implementations
 {
-    public class DoctorService(IUnitOfWork _unitOfWork) : IDoctorService
+    public class DoctorService(IUnitOfWork _unitOfWork, ICurrentUserService _currentUserService) : IDoctorService
     {
         public async Task<bool> CreateDoctorAsync(CreateDoctorDTO createDoctorDTO, CancellationToken ct = default)
         {
@@ -20,7 +21,15 @@ namespace Application_Layer.Services_Implementations
                 createDoctorDTO.Cost < 0 ||
                 createDoctorDTO.Cost > 5000 ||
                 !IsValidEmail(createDoctorDTO.Email) ||
-                !IsValidEgyptianPhoneNumber(createDoctorDTO.PhoneNumber))
+                !IsValidEgyptianPhoneNumber(createDoctorDTO.PhoneNumber)
+                || createDoctorDTO.BirthDate > DateOnly.FromDateTime(DateTime.Now) ||
+                createDoctorDTO.ClinicJoiningDate < createDoctorDTO.BirthDate)
+                return false;
+
+            var existingDoctor = (await _unitOfWork.GetGenericRepo<Doctor>().GetAllAsync(ct))
+                .FirstOrDefault(d => d.Email == createDoctorDTO.Email || d.PhoneNumber == createDoctorDTO.PhoneNumber);
+
+            if (existingDoctor != null)
                 return false;
 
             var doctor = new Doctor()
@@ -35,22 +44,23 @@ namespace Application_Layer.Services_Implementations
                 PhoneNumber = createDoctorDTO.PhoneNumber,
                 Email = createDoctorDTO.Email,
                 About = createDoctorDTO.About,
-                DoctorWorkingHours = createDoctorDTO.WorkingHours?
+                ClinicJoiningDate = createDoctorDTO.ClinicJoiningDate,
+                CreatedAt = DateTime.Now,
+                CreatedBy = _currentUserService.UserId ?? 0,
+                IsDeleted = false
+            };
+
+            doctor.DoctorWorkingHours = createDoctorDTO.WorkingHours?
                 .Select(w => new DoctorWorkingHours
                 {
+                    DoctorId = doctor.Id,
                     DayOfWeek = w.DayOfWeek,
                     StartTime = w.StartTime,
                     EndTime = w.EndTime,
                     CreatedAt = DateTime.Now,
-                    CreatedBy = 1,
+                    CreatedBy = _currentUserService.UserId ?? 0,
                     IsDeleted = false
-                }).ToList() ?? new List<DoctorWorkingHours>(),
-
-                ClinicJoiningDate = createDoctorDTO.ClinicJoiningDate,
-                CreatedAt = DateTime.Now,
-                CreatedBy = 1,
-                IsDeleted = false
-            };
+                }).ToList() ?? new List<DoctorWorkingHours>();
 
             _unitOfWork.GetGenericRepo<Doctor>().Add(doctor);
             var result = await _unitOfWork.SaveChangesAsync(ct) > 0;
@@ -64,7 +74,7 @@ namespace Application_Layer.Services_Implementations
                     ClinicId = clinic!.Id,
                     DoctorId = doctor.Id,
                     CreatedAt = DateTime.Now,
-                    CreatedBy = 1,
+                    CreatedBy = _currentUserService.UserId ?? 0,
                     IsDeleted = false
                 };
                 _unitOfWork.GetGenericRepo<ClinicDoctors>().Add(clinicDoctor);
@@ -85,6 +95,9 @@ namespace Application_Layer.Services_Implementations
                 return false;
 
             doctor.IsDeleted = true;
+            doctor.UpdatedAt = DateTime.Now;
+            doctor.UpdatedBy = _currentUserService.UserId ?? 0;
+
 
             _unitOfWork.GetGenericRepo<Doctor>().Update(doctor);
 
@@ -181,10 +194,30 @@ namespace Application_Layer.Services_Implementations
                 updateDoctorDTO.Cost < 0 ||
                 updateDoctorDTO.Cost > 5000 ||
                 !IsValidEmail(updateDoctorDTO.Email) ||
-                !IsValidEgyptianPhoneNumber(updateDoctorDTO.PhoneNumber))
+                !IsValidEgyptianPhoneNumber(updateDoctorDTO.PhoneNumber) ||
+                updateDoctorDTO.BirthDate > DateOnly.FromDateTime(DateTime.Now) ||
+                updateDoctorDTO.ClinicJoiningDate < updateDoctorDTO.BirthDate)
             {
                 return false;
             }
+
+            // Check duplicate email and phone number
+            var existingDoctors = await _unitOfWork.GetGenericRepo<Doctor>().GetAllAsync(ct);
+
+            var isDuplicate = existingDoctors.Any(existingDoctor =>
+                existingDoctor.Id != id &&
+                (
+                    existingDoctor.Email.Equals(
+                        updateDoctorDTO.Email.Trim(),
+                        StringComparison.OrdinalIgnoreCase) ||
+
+                    existingDoctor.PhoneNumber.Equals(
+                        updateDoctorDTO.PhoneNumber.Trim())
+                ));
+
+            if (isDuplicate)
+                return false;
+
 
             var doctor = await _unitOfWork
                 .GetGenericRepo<Doctor>()
@@ -211,7 +244,7 @@ namespace Application_Layer.Services_Implementations
             doctor.ClinicJoiningDate = updateDoctorDTO.ClinicJoiningDate;
 
             doctor.UpdatedAt = DateTime.Now;
-            doctor.UpdatedBy = 1;
+            doctor.UpdatedBy = _currentUserService.UserId ?? 0;
 
             // Update Working Hours
             var oldWorkingHours = await _unitOfWork
@@ -239,7 +272,7 @@ namespace Application_Layer.Services_Implementations
                     StartTime = w.StartTime,
                     EndTime = w.EndTime,
                     CreatedAt = DateTime.Now,
-                    CreatedBy = 1,
+                    CreatedBy = _currentUserService.UserId ?? 0,
                     IsDeleted = false
                 }).ToList() ?? new List<DoctorWorkingHours>();
 
@@ -251,6 +284,11 @@ namespace Application_Layer.Services_Implementations
             }
 
             _unitOfWork.GetGenericRepo<Doctor>().Update(doctor);
+
+            _unitOfWork.SetOriginalRowVersion(
+    doctor,
+    updateDoctorDTO.RowVersion);
+
 
             return await _unitOfWork.SaveChangesAsync(ct) > 0;
         }
@@ -283,6 +321,7 @@ namespace Application_Layer.Services_Implementations
                 PhoneNumber = doctor.PhoneNumber,
                 Email = doctor.Email,
                 ClinicJoiningDate = doctor.ClinicJoiningDate,
+                RowVersion = doctor.RowVersion,
 
                 WorkingHours = workingHours
                     .Where(w => w.DoctorId == doctor.Id)

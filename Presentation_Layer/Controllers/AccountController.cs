@@ -1,17 +1,21 @@
 ﻿using Application_Layer.DTOs.AccountDTOs;
 using Application_Layer.Services_Contracts;
 using Domain_Layer.Common;
+using Domain_Layer.Entities;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.VisualBasic;
 using Presentation_Layer.ViewModels.AccountViewModels;
+using System.Numerics;
 using System.Security.Claims;
 
 namespace Presentation_Layer.Controllers
 {
-    public class AccountController(IAccountSerivces accountSerivces, IEmailService emailService) : Controller
+    public class AccountController(IAccountSerivces accountSerivces, IEmailService emailService, IHttpContextAccessor _httpContextAccessor) : Controller
     {
 
         #region DI Properties
@@ -39,7 +43,7 @@ namespace Presentation_Layer.Controllers
 
             var loginDTO = new LoginDTO
             {
-                Email = loginViewModel.Email,
+                Email = loginViewModel.Email.ToLower(),
                 Password = loginViewModel.Password,
             };
 
@@ -51,11 +55,11 @@ namespace Presentation_Layer.Controllers
                 return View(loginViewModel);
             }
 
-            var user = await _accountSerivces.FindByEmailAsync(loginViewModel.Email);
+            var user = await _accountSerivces.FindByEmailAsync(loginViewModel.Email.ToLower());
 
             if (user == null)
             {
-                TempData["ErrorMessage"] = "Invalid email or password.";
+                TempData["ErrorMessage"] = "Invalid email or password or In Active User.";
                 return View(loginViewModel);
             }
 
@@ -215,6 +219,13 @@ namespace Presentation_Layer.Controllers
         [HttpGet]
         public async Task<IActionResult> Logout()
         {
+            var httpContext = _httpContextAccessor.HttpContext;
+
+            if (httpContext == null)
+                return RedirectToAction(nameof(Index));
+
+            await httpContext.SignOutAsync();
+
             return RedirectToAction(nameof(Index));
         }
         #endregion
@@ -224,7 +235,7 @@ namespace Presentation_Layer.Controllers
         [HttpGet]
         public async Task<IActionResult> Users()
         {
-            var users = await _accountSerivces.GetAllUsersAsync();
+            var users = (await _accountSerivces.GetAllUsersAsync()).OrderByDescending(u => u.IsActive);
 
             if (users == null)
                 return View(new List<UserDetailsDTO>());
@@ -242,7 +253,7 @@ namespace Presentation_Layer.Controllers
             if (user == null)
             {
                 TempData["ErrorMessage"] = "Cannot Find That User.";
-                return View();
+                return RedirectToAction(nameof(Users));
             }
             return View(user);
         }
@@ -256,7 +267,7 @@ namespace Presentation_Layer.Controllers
             if (user == null)
             {
                 TempData["ErrorMessage"] = "Cannot Find That User.";
-                return View();
+                return RedirectToAction(nameof(Users));
             }
 
             var userUpdatedDTO = new EditAccountViewModel()
@@ -264,7 +275,8 @@ namespace Presentation_Layer.Controllers
                 Id = id,
                 Name = user.Name,
                 Email = user.Email,
-                IsActive = user.IsActive
+                IsActive = user.IsActive,
+                RowVersion = Convert.ToBase64String(user.RowVersion),
             };
 
             return View(userUpdatedDTO);
@@ -273,50 +285,61 @@ namespace Presentation_Layer.Controllers
         [HttpPost]
         public async Task<IActionResult> Edit(int id, EditAccountViewModel editAccountViewModel)
         {
-            if (!ModelState.IsValid)
+            try
             {
-                TempData["ErrorMessage"] = "Failed To update.";
-                return View(editAccountViewModel);
-            }
-
-            var users = await _accountSerivces.GetAllUsersAsync();
-            var user = await _accountSerivces.GetUserByIdAsync(id);
-
-            if (user == null)
-            {
-                TempData["ErrorMessage"] = "Cannot Find That User.";
-                return View();
-            }
-
-            var userUpdatedDTO = new UpdateAccountDTO()
-            {
-                Name = editAccountViewModel.Name,
-                Email = editAccountViewModel.Email,
-                IsActive = editAccountViewModel.IsActive
-            };
-
-            var wantedUsers = users?.Where(f => f.Email != user?.Email);
-
-            if (wantedUsers == null)
-                wantedUsers = new List<UserDetailsDTO>();
-
-            foreach (var u in wantedUsers)
-                if (userUpdatedDTO.Email == u.Email)
+                if (!ModelState.IsValid)
                 {
-                    TempData["ErrorMessage"] = "This Email Already Exists and failed to update.";
+                    TempData["ErrorMessage"] = "Failed To update.";
                     return View(editAccountViewModel);
                 }
 
-            var result = await _accountSerivces.UpdateAccount(id, userUpdatedDTO);
-            if (result == -1 || result == 0)
-            {
-                TempData["ErrorMessage"] = "Failed To update.";
-                return View(editAccountViewModel);
+                var users = await _accountSerivces.GetAllUsersAsync();
+                var user = await _accountSerivces.GetUserByIdAsync(id);
+
+                if (user == null)
+                {
+                    TempData["ErrorMessage"] = "Cannot Find That User.";
+                    return RedirectToAction(nameof(Users));
+                }
+
+                var userUpdatedDTO = new UpdateAccountDTO()
+                {
+                    Name = editAccountViewModel.Name,
+                    Email = editAccountViewModel.Email,
+                    IsActive = editAccountViewModel.IsActive,
+                    RowVersion = Convert.FromBase64String(editAccountViewModel.RowVersion)
+                };
+
+                var wantedUsers = users?.Where(f => f.Email != user?.Email);
+
+                if (wantedUsers == null)
+                    wantedUsers = new List<UserDetailsDTO>();
+
+                foreach (var u in wantedUsers)
+                    if (userUpdatedDTO.Email == u.Email)
+                    {
+                        TempData["ErrorMessage"] = "This Email Already Exists and failed to update.";
+                        return View(editAccountViewModel);
+                    }
+
+                var result = await _accountSerivces.UpdateAccount(id, userUpdatedDTO);
+                if (result == -1 || result == 0)
+                {
+                    TempData["ErrorMessage"] = "Failed To update.";
+                    return View(editAccountViewModel);
+                }
+
+                TempData["SuccessMessage"] = "Profile is Updated Successfully.";
+                return RedirectToAction("Users", "Account", new { id = id });
             }
+            catch (DbUpdateConcurrencyException)
+            {
+                TempData["ErrorMessage"] =
+        "This User was modified by another user. Please reload the page and try again.";
 
-            TempData["SuccessMessage"] = "Profile is Updated Successfully.";
-            return RedirectToAction("Users", "Account", new { id = id });
+                return RedirectToAction(nameof(Users));
 
+            }
         }
         #endregion
 
@@ -326,14 +349,17 @@ namespace Presentation_Layer.Controllers
         {
             var user = await _accountSerivces.GetUserByIdAsync(id);
             if (user == null)
+            {
+                TempData["ErrorMessage"] = "Failed To Delete That User.";
                 return RedirectToAction(nameof(Users));
+            }
 
             var result = await _accountSerivces.DeleteUserAsync(id, ct);
 
             if (result)
                 TempData["SuccessMessage"] = "User is Deleted Successfully.";
             else
-                TempData["SuccessMessage"] = "Failed To Delete That User.";
+                TempData["ErrorMessage"] = "Failed To Delete That User.";
 
             return RedirectToAction(nameof(Users));
         }

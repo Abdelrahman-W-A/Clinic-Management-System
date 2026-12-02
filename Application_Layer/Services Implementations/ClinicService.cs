@@ -11,7 +11,7 @@ using System.Text.RegularExpressions;
 
 namespace Application_Layer.Services_Implementations
 {
-    public class ClinicService(IUnitOfWork _unitOfWork, IMapper _mapper) : IClinicService
+    public class ClinicService(IUnitOfWork _unitOfWork, IMapper _mapper, ICurrentUserService _currentUserService) : IClinicService
     {
         public async Task<ClinicDetailsDTO?> GetClinicAsync(
             CancellationToken ct = default)
@@ -71,9 +71,13 @@ namespace Application_Layer.Services_Implementations
             clinic.Email = clinicCreateDTO.Email;
 
             clinic.UpdatedAt = DateTime.Now;
-            clinic.UpdatedBy = 1;
+            clinic.UpdatedBy = _currentUserService.UserId;
 
             _unitOfWork.GetGenericRepo<Clinic>().Update(clinic);
+
+            _unitOfWork.SetOriginalRowVersion(
+    clinic,
+    clinicCreateDTO.RowVersion);
 
             // 2. Get existing working hours
             var workingHoursRepo =
@@ -95,7 +99,7 @@ namespace Application_Layer.Services_Implementations
                     existing.CloseTime = newHours.CloseTime;
                     existing.IsDeleted = false;
                     existing.UpdatedAt = DateTime.Now;
-                    existing.UpdatedBy = 1;
+                    existing.UpdatedBy = _currentUserService.UserId ?? 0;
 
                     workingHoursRepo.Update(existing);
                 }
@@ -103,7 +107,7 @@ namespace Application_Layer.Services_Implementations
                 {
                     newHours.ClinicId = clinic.Id;
                     newHours.CreatedAt = DateTime.Now;
-                    newHours.CreatedBy = 1;
+                    newHours.CreatedBy = _currentUserService.UserId ?? 0;
                     newHours.IsDeleted = false;
 
                     // Use your repository's Add method here.

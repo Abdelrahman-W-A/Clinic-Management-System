@@ -15,5 +15,7 @@ namespace Application_Layer.DTOs.ClinicDTOs
         public string PhoneNumber { get; set; } = default!;
         public string Email { get; set; } = default!;
         public IEnumerable<ClinicWorkingHours>? ClinicWorkingHours { get; set; }
+
+        public byte[] RowVersion { get; set; } = default!;
     }
 }
