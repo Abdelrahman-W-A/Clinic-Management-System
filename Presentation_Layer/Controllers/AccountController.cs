@@ -51,7 +51,7 @@ namespace Presentation_Layer.Controllers
 
             if (!result)
             {
-                TempData["ErrorMessage"] = "Invalid email or password or In Active User.";
+                TempData["ErrorMessage"] = "Invalid email or password or In Active User or Deleted User.";
                 return View(loginViewModel);
             }
 
@@ -59,7 +59,7 @@ namespace Presentation_Layer.Controllers
 
             if (user == null)
             {
-                TempData["ErrorMessage"] = "Invalid email or password or In Active User.";
+                TempData["ErrorMessage"] = "Invalid email or password or In Active User or Deleted User.";
                 return View(loginViewModel);
             }
 
@@ -236,7 +236,7 @@ namespace Presentation_Layer.Controllers
         [HttpGet]
         public async Task<IActionResult> Users()
         {
-            var users = (await _accountSerivces.GetAllUsersAsync()).OrderByDescending(u => u.IsActive);
+            var users = (await _accountSerivces.GetAllUsersAsync())?.OrderByDescending(u => u.IsActive);
 
             if (users == null)
                 return View(new List<UserDetailsDTO>());

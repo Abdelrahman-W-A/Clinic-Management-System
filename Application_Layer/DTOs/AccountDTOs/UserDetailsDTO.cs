@@ -13,5 +13,6 @@ namespace Application_Layer.DTOs.AccountDTOs
         public byte[] RowVersion { get; set; } = default!;
 
         public string PhoneNumber { get; set; } = default!;
+        public string CreationalDate { get; set; } = default!;
     }
 }

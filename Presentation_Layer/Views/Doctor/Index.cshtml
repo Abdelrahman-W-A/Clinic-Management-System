@@ -1,5 +1,4 @@
-﻿
-@model IEnumerable<Application_Layer.DTOs.DoctorDTOs.DoctorDTO>
+﻿@model IEnumerable<Application_Layer.DTOs.DoctorDTOs.DoctorDTO>
 
 @{
     ViewData["Title"] = "Doctors";
@@ -45,28 +44,28 @@
         <div class="card-header bg-white border-0 p-4">
             <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
 
-<div>
-    <h5 class="fw-semibold mb-1">All Doctors</h5>
+                <div>
+                    <h5 class="fw-semibold mb-1">All Doctors</h5>
 
-    <p class="text-muted small mb-0">
-        Total registered doctors:
-        <strong id="doctorCount">@(Model?.Count() ?? 0)</strong>
-    </p>
+                    <p class="text-muted small mb-0">
+                        Total registered doctors:
+                        <strong id="doctorCount">@(Model?.Count() ?? 0)</strong>
+                    </p>
 
-    <p class="text-success small mb-0">
-        Total active doctors:
-        <strong id="activeDoctorCount">
-            @(Model?.Count(d => d.Status) ?? 0)
-        </strong>
-    </p>
+                    <p class="text-success small mb-0">
+                        Total active doctors:
+                        <strong id="activeDoctorCount">
+                            @(Model?.Count(d => d.Status) ?? 0)
+                        </strong>
+                    </p>
 
-    <p class="text-danger small mb-0">
-        Total inactive doctors:
-        <strong id="inactiveDoctorCount">
-            @(Model?.Count(d => !d.Status) ?? 0)
-        </strong>
-    </p>
-</div>
+                    <p class="text-danger small mb-0">
+                        Total inactive doctors:
+                        <strong id="inactiveDoctorCount">
+                            @(Model?.Count(d => !d.Status) ?? 0)
+                        </strong>
+                    </p>
+                </div>
 
                 <div class="position-relative" style="width: 260px; max-width: 100%;">
                     <i class="bi bi-search position-absolute top-50 translate-middle-y text-muted"
@@ -105,7 +104,8 @@
                         {
                             @foreach (var doctor in Model)
                             {
-                            <tr data-status="@(doctor.Status ? "Active" : "Inactive")">                                    <td class="ps-4">
+                                <tr data-status="@(doctor.Status ? "Active" : "Inactive")">
+                                    <td class="ps-4">
                                         <div class="d-flex align-items-center gap-3">
 
                                             <img src="@Url.Action("Get", "Images", new { path = doctor.ImageUrl })"
@@ -267,7 +267,7 @@
 
 @section Scripts {
     <script>
-        document.addEventListener("DOMContentLoaded", function () {
+        document.addEventListener("DOMContentLoaded", function() {
 
             // ==========================================
             // 1. Doctor Search & Dynamic Counters
@@ -364,7 +364,7 @@
 
             if (deleteModal) {
 
-                deleteModal.addEventListener("show.bs.modal", function (event) {
+                deleteModal.addEventListener("show.bs.modal", function(event) {
 
                     const button = event.relatedTarget;
 

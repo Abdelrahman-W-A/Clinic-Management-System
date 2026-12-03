@@ -7,106 +7,105 @@
 
 <div class="container-fluid py-4">
     <!-- Cancel Reservation Confirmation Modal -->
+    <!-- Page Header -->
+    <div class="mb-4">
 
-<!-- Page Header -->
-<div class="mb-4">
+        <div class="d-flex justify-content-end w-100 mb-3">
+            <a asp-controller="Reservation"
+               asp-action="Index"
+               class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left me-1"></i>
+                Back to Reservations
+            </a>
+        </div>
 
-    <div class="d-flex justify-content-end w-100 mb-3">
-        <a asp-controller="Reservation"
-           asp-action="Index"
-           class="btn btn-outline-secondary">
-            <i class="bi bi-arrow-left me-1"></i>
-            Back to Reservations
-        </a>
+        <div>
+            <h2 class="fw-bold mb-1">Cancelled Reservations</h2>
+            <p class="text-muted mb-0">
+                Cancelled clinic appointments.
+            </p>
+        </div>
+
     </div>
 
-    <div>
-        <h2 class="fw-bold mb-1">Cancelled Reservations</h2>
-        <p class="text-muted mb-0">
-            Cancelled clinic appointments.
-        </p>
-    </div>
+    <div class="modal fade"
+         id="cancelReservationModal"
+         tabindex="-1"
+         aria-labelledby="cancelReservationModalLabel"
+         aria-hidden="true">
 
-</div>
+        <div class="modal-dialog modal-dialog-centered">
 
-<div class="modal fade"
-     id="cancelReservationModal"
-     tabindex="-1"
-     aria-labelledby="cancelReservationModalLabel"
-     aria-hidden="true">
+            <div class="modal-content border-0 shadow">
 
-    <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-header border-0">
+                    <h5 class="modal-title fw-bold"
+                        id="cancelReservationModalLabel">
+                        Cancel Reservation
+                    </h5>
 
-        <div class="modal-content border-0 shadow">
-
-            <div class="modal-header border-0">
-                <h5 class="modal-title fw-bold"
-                    id="cancelReservationModalLabel">
-                    Cancel Reservation
-                </h5>
-
-                <button type="button"
-                        class="btn-close"
-                        data-bs-dismiss="modal"
-                        aria-label="Close">
-                </button>
-            </div>
-
-            <div class="modal-body text-center py-4">
-
-                <div class="mb-3">
-                    <i class="bi bi-exclamation-triangle-fill text-danger"
-                       style="font-size: 50px;">
-                    </i>
+                    <button type="button"
+                            class="btn-close"
+                            data-bs-dismiss="modal"
+                            aria-label="Close">
+                    </button>
                 </div>
 
-                <h6 class="fw-semibold">
-                    Are you sure you want to cancel this reservation?
-                </h6>
+                <div class="modal-body text-center py-4">
 
-                <p class="text-muted mb-0">
-                    Reservation for
-                    <strong id="cancelPatientName"></strong>
-                    will be cancelled.
-                </p>
+                    <div class="mb-3">
+                        <i class="bi bi-exclamation-triangle-fill text-danger"
+                           style="font-size: 50px;">
+                        </i>
+                    </div>
 
-                <p class="text-muted small mt-2 mb-0">
-                    This action cannot be undone.
-                </p>
+                    <h6 class="fw-semibold">
+                        Are you sure you want to cancel this reservation?
+                    </h6>
 
-            </div>
+                    <p class="text-muted mb-0">
+                        Reservation for
+                        <strong id="cancelPatientName"></strong>
+                        will be cancelled.
+                    </p>
 
-            <div class="modal-footer border-0 justify-content-center">
+                    <p class="text-muted small mt-2 mb-0">
+                        This action cannot be undone.
+                    </p>
 
-                <button type="button"
-                        class="btn btn-light px-4"
-                        data-bs-dismiss="modal">
-                    No, Keep It
-                </button>
+                </div>
 
-                <form asp-controller="Reservation"
-                      asp-action="DeleteReservation"
-                      method="post">
+                <div class="modal-footer border-0 justify-content-center">
 
-                    @Html.AntiForgeryToken()
-
-                    <input type="hidden"
-                           name="id"
-                           id="cancelReservationId" />
-
-                    <button type="submit"
-                            class="btn btn-danger px-4">
-                        <i class="bi bi-trash me-1"></i>
-                        Yes, Cancel Reservation
+                    <button type="button"
+                            class="btn btn-light px-4"
+                            data-bs-dismiss="modal">
+                        No, Keep It
                     </button>
 
-                </form>
+                    <form asp-controller="Reservation"
+                          asp-action="DeleteReservation"
+                          method="post">
+
+                        @Html.AntiForgeryToken()
+
+                        <input type="hidden"
+                               name="id"
+                               id="cancelReservationId" />
+
+                        <button type="submit"
+                                class="btn btn-danger px-4">
+                            <i class="bi bi-trash me-1"></i>
+                            Yes, Cancel Reservation
+                        </button>
+
+                    </form>
+
+                </div>
 
             </div>
-
         </div>
     </div>
-</div>
 
     <!-- Success Message -->
     @if (TempData["SuccessMessage"] != null)
@@ -145,12 +144,12 @@
 
             <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
 
-<p class="text-muted small mb-0">
-    Total cancelled reservations:
-    <strong id="cancelledReservationCount">
-        @(Model?.Count() ?? 0)
-    </strong>
-</p>
+                <p class="text-muted small mb-0">
+                    Total cancelled reservations:
+                    <strong id="cancelledReservationCount">
+                        @(Model?.Count() ?? 0)
+                    </strong>
+                </p>
 
                 <input type="search"
                        id="reservationSearch"
@@ -173,6 +172,7 @@
 
                         <thead class="table-light">
                             <tr>
+                                <th class="ps-4">Id</th>
                                 <th class="ps-4">Patient</th>
                                 <th>Doctor</th>
                                 <th>Appointment Date</th>
@@ -188,6 +188,13 @@
                             @foreach (var reservation in Model)
                             {
                                 <tr>
+
+                                    <!-- Id -->
+                                    <td>
+                                        <span class="fw-medium">
+                                            #Res-@reservation.Id
+                                        </span>
+                                    </td>
 
                                     <!-- Patient -->
                                     <td class="ps-4">
@@ -250,7 +257,7 @@
                                     <!-- Status -->
                                     <td>
                                         
-                                                <span class="badge bg-danger-subtle text-danger">Cancelled</span>
+                                        <span class="badge bg-danger-subtle text-danger">Cancelled</span>
 
                                     </td>
 
@@ -381,7 +388,7 @@
 
 @section Scripts {
     <script>
-        document.addEventListener("DOMContentLoaded", function () {
+        document.addEventListener("DOMContentLoaded", function() {
 
             // Cancelled Reservations Search & Dynamic Counter
             const searchInput = document.getElementById("reservationSearch");
@@ -445,7 +452,7 @@
 
             if (cancelModal) {
 
-                cancelModal.addEventListener("show.bs.modal", function (event) {
+                cancelModal.addEventListener("show.bs.modal", function(event) {
 
                     const button = event.relatedTarget;
 

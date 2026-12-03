@@ -7,84 +7,84 @@
 
 <div class="container-fluid py-4">
     <!-- Cancel Reservation Confirmation Modal -->
-<div class="modal fade"
-     id="cancelReservationModal"
-     tabindex="-1"
-     aria-labelledby="cancelReservationModalLabel"
-     aria-hidden="true">
+    <div class="modal fade"
+         id="cancelReservationModal"
+         tabindex="-1"
+         aria-labelledby="cancelReservationModalLabel"
+         aria-hidden="true">
 
-    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-dialog modal-dialog-centered">
 
-        <div class="modal-content border-0 shadow">
+            <div class="modal-content border-0 shadow">
 
-            <div class="modal-header border-0">
-                <h5 class="modal-title fw-bold"
-                    id="cancelReservationModalLabel">
-                    Cancel Reservation
-                </h5>
+                <div class="modal-header border-0">
+                    <h5 class="modal-title fw-bold"
+                        id="cancelReservationModalLabel">
+                        Cancel Reservation
+                    </h5>
 
-                <button type="button"
-                        class="btn-close"
-                        data-bs-dismiss="modal"
-                        aria-label="Close">
-                </button>
-            </div>
-
-            <div class="modal-body text-center py-4">
-
-                <div class="mb-3">
-                    <i class="bi bi-exclamation-triangle-fill text-danger"
-                       style="font-size: 50px;">
-                    </i>
+                    <button type="button"
+                            class="btn-close"
+                            data-bs-dismiss="modal"
+                            aria-label="Close">
+                    </button>
                 </div>
 
-                <h6 class="fw-semibold">
-                    Are you sure you want to cancel this reservation?
-                </h6>
+                <div class="modal-body text-center py-4">
 
-                <p class="text-muted mb-0">
-                    Reservation for
-                    <strong id="cancelPatientName"></strong>
-                    will be cancelled.
-                </p>
+                    <div class="mb-3">
+                        <i class="bi bi-exclamation-triangle-fill text-danger"
+                           style="font-size: 50px;">
+                        </i>
+                    </div>
 
-                <p class="text-muted small mt-2 mb-0">
-                    This action cannot be undone.
-                </p>
+                    <h6 class="fw-semibold">
+                        Are you sure you want to cancel this reservation?
+                    </h6>
 
-            </div>
+                    <p class="text-muted mb-0">
+                        Reservation for
+                        <strong id="cancelPatientName"></strong>
+                        will be cancelled.
+                    </p>
 
-            <div class="modal-footer border-0 justify-content-center">
+                    <p class="text-muted small mt-2 mb-0">
+                        This action cannot be undone.
+                    </p>
 
-                <button type="button"
-                        class="btn btn-light px-4"
-                        data-bs-dismiss="modal">
-                    No, Keep It
-                </button>
+                </div>
 
-                <form asp-controller="Reservation"
-                      asp-action="DeleteReservation"
-                      method="post">
+                <div class="modal-footer border-0 justify-content-center">
 
-                    @Html.AntiForgeryToken()
-
-                    <input type="hidden"
-                           name="id"
-                           id="cancelReservationId" />
-
-                    <button type="submit"
-                            class="btn btn-danger px-4">
-                        <i class="bi bi-trash me-1"></i>
-                        Yes, Cancel Reservation
+                    <button type="button"
+                            class="btn btn-light px-4"
+                            data-bs-dismiss="modal">
+                        No, Keep It
                     </button>
 
-                </form>
+                    <form asp-controller="Reservation"
+                          asp-action="DeleteReservation"
+                          method="post">
+
+                        @Html.AntiForgeryToken()
+
+                        <input type="hidden"
+                               name="id"
+                               id="cancelReservationId" />
+
+                        <button type="submit"
+                                class="btn btn-danger px-4">
+                            <i class="bi bi-trash me-1"></i>
+                            Yes, Cancel Reservation
+                        </button>
+
+                    </form>
+
+                </div>
 
             </div>
-
         </div>
     </div>
-</div>
 
     <!-- Page Header -->
     <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
@@ -102,10 +102,10 @@
             New Reservation
         </a>
 
-                <a asp-controller="Reservation"
+        <a asp-controller="Reservation"
            asp-action="CancelledReservations"
            class="btn btn-warning px-3">
-        <i class="bi bi-trash me-1"></i>
+            <i class="bi bi-trash me-1"></i>
             Cancelled Reservations
         </a>
     </div>
@@ -147,35 +147,35 @@
 
             <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
 
-<div>
-    <h5 class="fw-semibold mb-1">All Reservations</h5>
+                <div>
+                    <h5 class="fw-semibold mb-1">All Reservations</h5>
 
-    <p class="text-muted small mb-0">
-        Total reservations:
-        <strong id="reservationCount">@(Model?.Count() ?? 0)</strong>
-    </p>
+                    <p class="text-muted small mb-0">
+                        Total reservations:
+                        <strong id="reservationCount">@(Model?.Count() ?? 0)</strong>
+                    </p>
 
-    <p class="text-primary small mb-0">
-        Total Running reservations:
-        <strong id="runningCount">
-            @(Model?.Count(r => r.Status == ReservationStatus.Running) ?? 0)
-        </strong>
-    </p>
+                    <p class="text-primary small mb-0">
+                        Total Running reservations:
+                        <strong id="runningCount">
+                            @(Model?.Count(r => r.Status == ReservationStatus.Running) ?? 0)
+                        </strong>
+                    </p>
 
-    <p class="text-warning small mb-0">
-        Total Pending reservations:
-        <strong id="pendingCount">
-            @(Model?.Count(r => r.Status == ReservationStatus.Pending) ?? 0)
-        </strong>
-    </p>
+                    <p class="text-warning small mb-0">
+                        Total Pending reservations:
+                        <strong id="pendingCount">
+                            @(Model?.Count(r => r.Status == ReservationStatus.Pending) ?? 0)
+                        </strong>
+                    </p>
 
-    <p class="text-success small mb-0">
-        Total Completed reservations:
-        <strong id="completedCount">
-            @(Model?.Count(r => r.Status == ReservationStatus.Completed) ?? 0)
-        </strong>
-    </p>
-</div>
+                    <p class="text-success small mb-0">
+                        Total Completed reservations:
+                        <strong id="completedCount">
+                            @(Model?.Count(r => r.Status == ReservationStatus.Completed) ?? 0)
+                        </strong>
+                    </p>
+                </div>
 
                 <input type="search"
                        id="reservationSearch"
@@ -198,6 +198,7 @@
 
                         <thead class="table-light">
                             <tr>
+                                <th class ="ps-4">Id</th>
                                 <th class="ps-4">Patient</th>
                                 <th>Doctor</th>
                                 <th>Appointment Date</th>
@@ -213,7 +214,14 @@
 
                             @foreach (var reservation in Model)
                             {
-    <tr data-status="@reservation.Status">
+                                <tr data-status="@reservation.Status">
+
+                                    <!-- Id -->
+                                    <td>
+                                        <span class="fw-medium">
+                                            #Res-@reservation.Id
+                                        </span>
+                                    </td>
 
                                     <!-- Patient -->
                                     <td class="ps-4">
@@ -302,29 +310,29 @@
                                         </span>
                                     </td>
 
-<td class="text-center pe-4">
+                                    <td class="text-center pe-4">
 
-    <a asp-controller="Reservation"
-       asp-action="EditReservation"
-       asp-route-id="@reservation.Id"
-       class="btn btn-sm btn-outline-primary"
-       title="Edit Reservation">
-        <i class="bi bi-pencil-square me-1"></i>
-        Edit
-    </a>
+                                        <a asp-controller="Reservation"
+                                           asp-action="EditReservation"
+                                           asp-route-id="@reservation.Id"
+                                           class="btn btn-sm btn-outline-primary"
+                                           title="Edit Reservation">
+                                            <i class="bi bi-pencil-square me-1"></i>
+                                            Edit
+                                        </a>
 
-    <button type="button"
-            class="btn btn-sm btn-outline-danger"
-            data-bs-toggle="modal"
-            data-bs-target="#cancelReservationModal"
-            data-reservation-id="@reservation.Id"
-            data-patient-name="@reservation.PatientName"
-            title="Cancel Reservation">
-        <i class="bi bi-trash me-1"></i>
-        Cancel
-    </button>
+                                        <button type="button"
+                                                class="btn btn-sm btn-outline-danger"
+                                                data-bs-toggle="modal"
+                                                data-bs-target="#cancelReservationModal"
+                                                data-reservation-id="@reservation.Id"
+                                                data-patient-name="@reservation.PatientName"
+                                                title="Cancel Reservation">
+                                            <i class="bi bi-trash me-1"></i>
+                                            Cancel
+                                        </button>
 
-</td>
+                                    </td>
 
                                 </tr>
                             }
@@ -447,7 +455,7 @@
 
 @section Scripts {
     <script>
-        document.addEventListener("DOMContentLoaded", function () {
+        document.addEventListener("DOMContentLoaded", function() {
 
             // ==========================================
             // 1. Reservation Search & Dynamic Counters
@@ -554,7 +562,7 @@
 
             if (cancelModal) {
 
-                cancelModal.addEventListener("show.bs.modal", function (event) {
+                cancelModal.addEventListener("show.bs.modal", function(event) {
 
                     const button = event.relatedTarget;
 

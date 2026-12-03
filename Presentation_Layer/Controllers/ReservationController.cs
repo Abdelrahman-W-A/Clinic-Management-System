@@ -2,6 +2,7 @@
 using Application_Layer.Services_Contracts;
 using Application_Layer.Services_Implementations;
 using Domain_Layer.Common;
+using Domain_Layer.Entities;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
@@ -159,14 +160,26 @@ namespace Presentation_Layer.Controllers
         [HttpPost]
         public async Task<IActionResult> EditReservation(ReservationDTO reservationDto, CancellationToken ct)
         {
+            var patient = (await _reservationService
+                .GetPatientForReservationAsync(ct))
+                ?.FirstOrDefault(p => p.Id == reservationDto.PatientId);
+
+            var doctor = (await _reservationService
+                .GetDoctorForReservationAsync(ct))
+                ?.FirstOrDefault(d => d.Id == reservationDto.DoctorId);
             if (!ModelState.IsValid)
             {
+                ViewBag.Patient = patient;
+                ViewBag.Doctor = doctor;
                 TempData["ErrorMessage"] = "Please fill in all required fields.";
                 return View(reservationDto);
             }
             var result = await _reservationService.UpdateReservationAsync(reservationDto, ct);
             if (!result)
             {
+
+                ViewBag.Patient = patient;
+                ViewBag.Doctor = doctor;
                 TempData["ErrorMessage"] = "Failed to update reservation.";
                 return View(reservationDto);
             }

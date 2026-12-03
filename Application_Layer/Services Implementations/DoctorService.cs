@@ -142,7 +142,7 @@ namespace Application_Layer.Services_Implementations
                     ImageUrl = doctor.PhotoUrl ?? string.Empty,
                     FieldOfStudy = doctor.FieldOfStudy,
                     Experience = doctor.ExperienceYears.ToString(),
-                    JoinedClinic = doctor.CreatedAt.ToShortDateString(),
+                    JoinedClinic = doctor.CreatedAt.ToString("dd MMM yyyy"),
                     Cost = doctor.Cost,
                     Status = doctor.IsActive
                 });

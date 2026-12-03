@@ -22,7 +22,8 @@ namespace Presentation_Layer.Data
                 Name = "Default User",
                 Email = email,
                 Password = "P@ssW0rd",
-                IsActive = true
+                IsActive = true,
+                PhoneNumber = "Has No Phone Number"
             };
 
             var result = await accountService.CreateAccountAsync(defaultUser);

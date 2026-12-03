@@ -426,7 +426,9 @@
             <div class="d-flex justify-content-between align-items-center">
                 <div>
                     <div class="stats-label">Total Registered Users</div>
-                    <div class="stats-value">@Model.Count()</div>
+                    <div class="stats-value" id="totalUsersCount">
+                        @Model.Count()
+                    </div>
                 </div>
 
                 <div class="stats-icon">
@@ -439,7 +441,9 @@
             <div class="d-flex justify-content-between align-items-center">
                 <div>
                     <div class="stats-label">Total Registered Active Users</div>
-                    <div class="stats-value">@Model.Count(u => u.IsActive)</div>
+                    <div class="stats-value" id="activeUsersCount">
+                        @Model.Count(u => u.IsActive)
+                    </div>
                 </div>
 
                 <div class="stats-icon badge bg-success-subtle">
@@ -452,7 +456,9 @@
             <div class="d-flex justify-content-between align-items-center">
                 <div>
                     <div class="stats-label">Total Registered Inactive Users</div>
-                    <div class="stats-value">@Model.Count(u => !u.IsActive)</div>
+                    <div class="stats-value" id="inactiveUsersCount">
+                        @Model.Count(u => !u.IsActive)
+                    </div>
                 </div>
 
                 <div class="stats-icon badge bg-danger-subtle">
@@ -485,6 +491,7 @@
                             <tr>
                                 <th>User</th>
                                 <th>User ID</th>
+                                <th>Creation Date</th>
                                 <th>Status</th>
                                 <th>Actions</th>
                             </tr>
@@ -493,7 +500,7 @@
                         <tbody>
                             @foreach (var user in Model)
                             {
-                                <tr>
+                                <tr data-status="@(user.IsActive ? "Active" : "Inactive")">
                                     <td>
                                         <div class="user-info">
                                             <div class="user-avatar">
@@ -512,7 +519,13 @@
 
                                     <td>
                                         <span class="text-secondary">
-                                            #@user.Id
+                                            #U-@user.Id
+                                        </span>
+                                    </td>
+
+                                    <td>
+                                        <span class="text-secondary">
+                                            @user.CreationalDate
                                         </span>
                                     </td>
 
@@ -580,53 +593,130 @@
     </div>
 
     <script>
-        const searchInput = document.getElementById('userSearch');
-        const table = document.getElementById('usersTable');
-
-        if (searchInput && table) {
-            searchInput.addEventListener('input', function() {
-                const searchValue = this.value.toLowerCase();
-                const rows = table.querySelectorAll('tbody tr');
-
-                rows.forEach(row => {
-                    row.style.display = row.innerText.toLowerCase().includes(searchValue)
-                        ? ''
-                        : 'none';
-                });
-            });
-        }
-
         document.addEventListener("DOMContentLoaded", function() {
+
+            // ==========================================
+            // 1. SEARCH USERS + UPDATE STATISTICS
+            // ==========================================
+
+            const searchInput = document.getElementById("userSearch");
+            const usersTable = document.getElementById("usersTable");
+
+            const totalUsersCount = document.getElementById("totalUsersCount");
+            const activeUsersCount = document.getElementById("activeUsersCount");
+            const inactiveUsersCount = document.getElementById("inactiveUsersCount");
+
+            if (searchInput && usersTable) {
+
+                const rows = Array.from(
+                    usersTable.querySelectorAll("tbody tr")
+                );
+
+                function filterUsers() {
+
+                    const searchValue = searchInput.value
+                        .toLowerCase()
+                        .trim();
+
+                    let totalUsers = 0;
+                    let activeUsers = 0;
+                    let inactiveUsers = 0;
+
+                    rows.forEach(function(row) {
+
+                        const rowText = row.innerText.toLowerCase();
+
+                        const matchesSearch = rowText.includes(searchValue);
+
+                        // Show or hide the row
+                        row.style.display = matchesSearch ? "" : "none";
+
+                        // Update statistics using visible rows only
+                        if (matchesSearch) {
+
+                            totalUsers++;
+
+                            if (row.dataset.status === "Active") {
+                                activeUsers++;
+                            }
+                            else {
+                                inactiveUsers++;
+                            }
+                        }
+                    });
+
+                    // Update statistics on the page
+                    if (totalUsersCount) {
+                        totalUsersCount.textContent = totalUsers;
+                    }
+
+                    if (activeUsersCount) {
+                        activeUsersCount.textContent = activeUsers;
+                    }
+
+                    if (inactiveUsersCount) {
+                        inactiveUsersCount.textContent = inactiveUsers;
+                    }
+                }
+
+                // Run search whenever the user types
+                searchInput.addEventListener("input", filterUsers);
+
+                // Initialize statistics
+                filterUsers();
+            }
+
+
+            // ==========================================
+            // 2. AUTO-DISMISS ALERTS AFTER 5 SECONDS
+            // ==========================================
+
             const alerts = document.querySelectorAll(".alert");
 
             alerts.forEach(function(alert) {
+
                 setTimeout(function() {
+
                     const bsAlert = bootstrap.Alert.getOrCreateInstance(alert);
                     bsAlert.close();
+
                 }, 5000);
+
             });
-        });
 
 
-        document.addEventListener("DOMContentLoaded", function() {
+            // ==========================================
+            // 3. DELETE USER CONFIRMATION MODAL
+            // ==========================================
 
             const deleteModal = document.getElementById("deleteUserModal");
 
             if (deleteModal) {
+
                 deleteModal.addEventListener("show.bs.modal", function(event) {
 
                     const button = event.relatedTarget;
 
+                    if (!button) return;
+
                     const userId = button.getAttribute("data-user-id");
                     const userName = button.getAttribute("data-user-name");
 
-                    document.getElementById("deleteUserId").value = userId;
-                    document.getElementById("deleteUserName").textContent = userName;
+                    const deleteUserId = document.getElementById("deleteUserId");
+                    const deleteUserName = document.getElementById("deleteUserName");
+
+                    if (deleteUserId) {
+                        deleteUserId.value = userId;
+                    }
+
+                    if (deleteUserName) {
+                        deleteUserName.textContent = userName;
+                    }
+
                 });
             }
+
         });
-
-
     </script>
 
 </body>

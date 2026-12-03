@@ -21,10 +21,11 @@
         public string Address { get; set; } = null!;
 
         [Required]
-        [Phone]
+        [RegularExpression(@"^01[0125][0-9]{8}$",
+            ErrorMessage = "Please enter a valid Egyptian mobile number (e.g. 01012345678).")]
         public string PhoneNumber { get; set; } = null!;
 
-        [EmailAddress]
+        [EmailAddress(ErrorMessage = "Please enter a valid email address.")]
         public string? Email { get; set; }
 
         public List<ClinicWorkingHoursViewModel> WorkingHours { get; set; } = new();

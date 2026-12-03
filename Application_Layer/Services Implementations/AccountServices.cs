@@ -129,7 +129,8 @@ namespace Application_Layer.Services_Implementations
                 Email = user.Email,
                 IsActive = user.IsActive,
                 RowVersion = user.RowVersion,
-                PhoneNumber = user.PhoneNumber
+                PhoneNumber = user.PhoneNumber,
+                CreationalDate = user.CreatedAt.ToString("dd MMM yyyy")
             };
 
             return userDetailsDTO;
@@ -210,6 +211,7 @@ namespace Application_Layer.Services_Implementations
                 Name = f.Name,
                 Email = f.Email,
                 IsActive = f.IsActive,
+                CreationalDate = f.CreatedAt.ToString("dd MMM yyyy")
             });
 
             return UserDTO;
