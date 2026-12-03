@@ -1,10 +1,6 @@
 ﻿using Application_Layer.DTOs.DoctorDTOs;
-using Domain_Layer.Entities;
-using System;
-using System.Collections.Generic;
-using System.Text;
 
-namespace Application_Layer.DTOs.ReservationDTOs
+namespace Application_Layer.Services_Implementations
 {
     public class DoctorInformationDTO
     {
@@ -16,8 +12,6 @@ namespace Application_Layer.DTOs.ReservationDTOs
         public decimal Cost { get; set; }
         public string About { get; set; } = default!;
         public string ImageUrl { get; set; } = default!;
-
-        public IEnumerable<DoctorWorkingHoursDTO>? DoctorWorkingHours { get; set; }
-
+        public List<DoctorWorkingHoursDTO> DoctorWorkingHours { get; set; } = default!;
     }
 }

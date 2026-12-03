@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Domain_Layer.Common;
+using System;
 using System.Collections.Generic;
 using System.Text;
 
@@ -17,6 +18,7 @@ namespace Domain_Layer.Entities
         public string PhoneNumber { get; set; } = default!;
         public string Email { get; set; } = default!;
         public string About { get; set; } = default!;
+        public Gender Gender { get; set; }
         public IEnumerable<DoctorWorkingHours>? DoctorWorkingHours { get; set; }
         public IEnumerable<ClinicDoctors>? ClinicDoctors { get; set; }
     }

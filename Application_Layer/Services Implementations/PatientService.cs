@@ -45,7 +45,8 @@ namespace Application_Layer.Services_Implementations
                 Email = patientDTO.Email.ToLower(),
                 ClinicJoiningDate = patientDTO.ClinicJoiningDate,
                 CreatedAt = DateTime.Now,
-                CreatedBy = _currentUserService.UserId ?? 0
+                CreatedBy = _currentUserService.UserId ?? 0,
+                Gender = patientDTO.Gender
             };
 
             _unitOfWork.GetGenericRepo<Patient>().Add(patient);
@@ -69,7 +70,8 @@ namespace Application_Layer.Services_Implementations
                 Email = p.Email,
                 ClinicJoiningDate = p.ClinicJoiningDate,
                 PhotoUrl = p.PhotoUrl,
-                Age = DateTime.Now.Year - p.BirthDate.Year
+                Age = DateTime.Now.Year - p.BirthDate.Year,
+                Gender = p.Gender
             });
 
             return patientsDTO;
@@ -92,7 +94,8 @@ namespace Application_Layer.Services_Implementations
                 ClinicJoiningDate = patient.ClinicJoiningDate,
                 PhotoUrl = patient.PhotoUrl,
                 Age = DateTime.Now.Year - patient.BirthDate.Year,
-                RowVersion = patient.RowVersion
+                RowVersion = patient.RowVersion,
+                Gender = patient.Gender
             };
         }
         public async Task<bool> UpdatePatientAsync(int id, UpdatePatientDTO patientDTO, CancellationToken ct)
@@ -125,6 +128,7 @@ namespace Application_Layer.Services_Implementations
             patient.ClinicJoiningDate = patientDTO.ClinicJoiningDate;
             patient.UpdatedAt = DateTime.Now;
             patient.UpdatedBy = _currentUserService.UserId;
+            patient.Gender = patientDTO.Gender;
 
             _unitOfWork.GetGenericRepo<Patient>().Update(patient);
 
@@ -132,6 +136,21 @@ namespace Application_Layer.Services_Implementations
     patient,
     patientDTO.RowVersion);
 
+
+            return await _unitOfWork.SaveChangesAsync(ct) > 0;
+        }
+        public async Task<bool> DeletePatientAsync(int id, CancellationToken ct)
+        {
+            var patient = await _unitOfWork.GetGenericRepo<Patient>().GetByIdAsync(id, ct);
+            if (patient == null)
+                return false;
+
+            patient.IsDeleted = true;
+
+            patient.UpdatedBy = _currentUserService.UserId;
+            patient.UpdatedAt = DateTime.Now;
+
+            _unitOfWork.GetGenericRepo<Patient>().Update(patient);
 
             return await _unitOfWork.SaveChangesAsync(ct) > 0;
         }
@@ -154,23 +173,6 @@ namespace Application_Layer.Services_Implementations
         {
             return Regex.IsMatch(phone ?? "", @"^01[0125][0-9]{8}$");
         }
-
-        public async Task<bool> DeletePatientAsync(int id, CancellationToken ct)
-        {
-            var patient = await _unitOfWork.GetGenericRepo<Patient>().GetByIdAsync(id, ct);
-            if (patient == null)
-                return false;
-
-            patient.IsDeleted = true;
-
-            patient.UpdatedBy = _currentUserService.UserId;
-            patient.UpdatedAt = DateTime.Now;
-
-            _unitOfWork.GetGenericRepo<Patient>().Update(patient);
-
-            return await _unitOfWork.SaveChangesAsync(ct) > 0;
-        }
-
 
         #endregion
 

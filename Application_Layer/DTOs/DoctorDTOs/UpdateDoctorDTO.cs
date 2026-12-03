@@ -1,4 +1,5 @@
-﻿using Domain_Layer.Entities;
+﻿using Domain_Layer.Common;
+using Domain_Layer.Entities;
 using Microsoft.AspNetCore.Http;
 using System;
 using System.Collections.Generic;
@@ -23,6 +24,7 @@ namespace Application_Layer.DTOs.DoctorDTOs
         public string Email { get; set; } = default!;
         public DateOnly ClinicJoiningDate { get; set; }
         public byte[] RowVersion { get; set; } = [];
+        public Gender Gender { get; set; }
 
     }
 }

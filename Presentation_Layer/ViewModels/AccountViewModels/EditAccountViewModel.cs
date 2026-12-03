@@ -19,6 +19,7 @@ namespace Presentation_Layer.ViewModels.AccountViewModels
         public bool IsActive { get; set; }
 
         public string RowVersion { get; set; } = default!;
+        public string PhoneNumber { get; set; } = default!;
 
     }
 }

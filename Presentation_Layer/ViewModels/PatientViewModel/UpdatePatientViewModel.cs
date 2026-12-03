@@ -1,4 +1,5 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿using Domain_Layer.Common;
+using System.ComponentModel.DataAnnotations;
 
 namespace Presentation_Layer.ViewModels.PatientViewModel
 {
@@ -24,6 +25,9 @@ namespace Presentation_Layer.ViewModels.PatientViewModel
         [Required]
         public DateOnly ClinicJoiningDate { get; set; }
         public string RowVersion { get; set; } = default!;
+
+        [Required(ErrorMessage = "Please select the patient's gender.")]
+        public Gender Gender { get; set; }
 
     }
 }

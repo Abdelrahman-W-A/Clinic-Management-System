@@ -26,5 +26,7 @@ namespace Presentation_Layer.ViewModels.AccountViewModels
             ErrorMessage = "Passwords do not match.")]
         public string ConfirmPassword { get; set; } = string.Empty;
 
+        public string PhoneNumber { get; set; } = default!;
+
     }
 }

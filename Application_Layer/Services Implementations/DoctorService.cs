@@ -15,6 +15,8 @@ namespace Application_Layer.Services_Implementations
             if (createDoctorDTO == null)
                 return false;
 
+            var clinicWorkingHours = (await _unitOfWork.GetGenericRepo<ClinicWorkingHours>().GetAllAsync(ct)).ToList();
+
             if (createDoctorDTO.ExperienceYears > 100 ||
                 createDoctorDTO.ExperienceYears < 0 ||
                 createDoctorDTO.ClinicJoiningDate > DateOnly.FromDateTime(DateTime.Now) ||
@@ -23,7 +25,9 @@ namespace Application_Layer.Services_Implementations
                 !IsValidEmail(createDoctorDTO.Email) ||
                 !IsValidEgyptianPhoneNumber(createDoctorDTO.PhoneNumber)
                 || createDoctorDTO.BirthDate > DateOnly.FromDateTime(DateTime.Now) ||
-                createDoctorDTO.ClinicJoiningDate < createDoctorDTO.BirthDate)
+                createDoctorDTO.ClinicJoiningDate < createDoctorDTO.BirthDate ||
+                createDoctorDTO.WorkingHours?.Any(w => w.StartTime >= w.EndTime) == true ||
+                createDoctorDTO.WorkingHours?.Any(w => !clinicWorkingHours.Any(c => c.DayOfWeek == w.DayOfWeek && c.OpenTime <= w.StartTime && c.CloseTime >= w.EndTime)) == true)
                 return false;
 
             var existingDoctor = (await _unitOfWork.GetGenericRepo<Doctor>().GetAllAsync(ct))
@@ -47,7 +51,8 @@ namespace Application_Layer.Services_Implementations
                 ClinicJoiningDate = createDoctorDTO.ClinicJoiningDate,
                 CreatedAt = DateTime.Now,
                 CreatedBy = _currentUserService.UserId ?? 0,
-                IsDeleted = false
+                IsDeleted = false,
+                Gender = createDoctorDTO.Gender
             };
 
             doctor.DoctorWorkingHours = createDoctorDTO.WorkingHours?
@@ -160,6 +165,7 @@ namespace Application_Layer.Services_Implementations
                 Name = doctor.Name,
                 About = doctor.About,
                 PictureUrl = doctor.PhotoUrl!,
+                Gender = doctor.Gender,
                 BirthDate = doctor.BirthDate.ToShortDateString(),
                 Age = (DateTime.Now.Year - doctor.BirthDate.Year).ToString(),
                 ClinicJoiningDate = doctor.CreatedAt.ToShortDateString(),
@@ -186,17 +192,24 @@ namespace Application_Layer.Services_Implementations
             if (id <= 0 || updateDoctorDTO == null)
                 return false;
 
+            var clinicWorkingHours = (await _unitOfWork.GetGenericRepo<ClinicWorkingHours>().GetAllAsync(ct)).ToList();
+
             // Validation
             if (updateDoctorDTO.ExperienceYears < 0 ||
                 updateDoctorDTO.ExperienceYears > 100 ||
-                updateDoctorDTO.BirthDate >= DateOnly.FromDateTime(DateTime.Now) ||
-                updateDoctorDTO.ClinicJoiningDate > DateOnly.FromDateTime(DateTime.Now) ||
+                updateDoctorDTO.BirthDate >= DateOnly.FromDateTime(DateTime.Today) ||
+                updateDoctorDTO.ClinicJoiningDate > DateOnly.FromDateTime(DateTime.Today) ||
                 updateDoctorDTO.Cost < 0 ||
                 updateDoctorDTO.Cost > 5000 ||
                 !IsValidEmail(updateDoctorDTO.Email) ||
                 !IsValidEgyptianPhoneNumber(updateDoctorDTO.PhoneNumber) ||
-                updateDoctorDTO.BirthDate > DateOnly.FromDateTime(DateTime.Now) ||
-                updateDoctorDTO.ClinicJoiningDate < updateDoctorDTO.BirthDate)
+                updateDoctorDTO.ClinicJoiningDate < updateDoctorDTO.BirthDate ||
+                updateDoctorDTO.WorkingHours?.Any(w => w.StartTime >= w.EndTime) == true ||
+                updateDoctorDTO.WorkingHours?.Any(w =>
+                !clinicWorkingHours.Any(c =>
+                c.DayOfWeek == w.DayOfWeek &&
+                c.OpenTime <= w.StartTime &&
+                c.CloseTime >= w.EndTime)) == true)
             {
                 return false;
             }
@@ -242,6 +255,7 @@ namespace Application_Layer.Services_Implementations
             doctor.PhoneNumber = updateDoctorDTO.PhoneNumber;
             doctor.Email = updateDoctorDTO.Email;
             doctor.ClinicJoiningDate = updateDoctorDTO.ClinicJoiningDate;
+            doctor.Gender = updateDoctorDTO.Gender;
 
             doctor.UpdatedAt = DateTime.Now;
             doctor.UpdatedBy = _currentUserService.UserId ?? 0;
@@ -322,6 +336,7 @@ namespace Application_Layer.Services_Implementations
                 Email = doctor.Email,
                 ClinicJoiningDate = doctor.ClinicJoiningDate,
                 RowVersion = doctor.RowVersion,
+                Gender = doctor.Gender,
 
                 WorkingHours = workingHours
                     .Where(w => w.DoctorId == doctor.Id)

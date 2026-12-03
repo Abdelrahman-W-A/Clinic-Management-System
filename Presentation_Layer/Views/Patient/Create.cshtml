@@ -108,7 +108,25 @@
                                 </span>
                             </div>
 
-                                                        <!-- Clinic Joining Date -->
+                            <!-- Gender -->
+                            <div class="col-md-6">
+                                <label asp-for="Gender" class="form-label fw-semibold">
+                                    Gender <span class="text-danger">*</span>
+                                </label>
+
+                                <select asp-for="Gender"
+                                        class="form-select form-select-lg">
+                                    <option value="">Select Gender</option>
+                                    <option value="Male">Male</option>
+                                    <option value="Female">Female</option>
+                                </select>
+
+                                <span asp-validation-for="Gender"
+                                      class="text-danger small">
+                                </span>
+                            </div>
+
+                            <!-- Clinic Joining Date -->
                             <div class="col-md-6">
                                 <label asp-for="ClinicJoiningDate"
                                        class="form-label fw-semibold">
@@ -287,10 +305,10 @@
             padding: 11px 14px;
         }
 
-        .form-control:focus {
-            border-color: #267b9b;
-            box-shadow: 0 0 0 3px rgba(38, 123, 155, 0.12);
-        }
+            .form-control:focus {
+                border-color: #267b9b;
+                box-shadow: 0 0 0 3px rgba(38, 123, 155, 0.12);
+            }
 
         .btn-primary {
             background-color: #267b9b;
@@ -298,10 +316,10 @@
             border-radius: 10px;
         }
 
-        .btn-primary:hover {
-            background-color: #1e657f;
-            border-color: #1e657f;
-        }
+            .btn-primary:hover {
+                background-color: #1e657f;
+                border-color: #1e657f;
+            }
 
         .photo-preview-container {
             width: 150px;
@@ -322,6 +340,17 @@
         .card {
             border-radius: 16px !important;
         }
+
+        .form-select {
+            border-radius: 10px;
+            border: 1px solid #dce2e8;
+            padding: 11px 14px;
+        }
+
+            .form-select:focus {
+                border-color: #267b9b;
+                box-shadow: 0 0 0 3px rgba(38, 123, 155, 0.12);
+            }
     </style>
 }
 
@@ -332,7 +361,7 @@
         const photoInput = document.getElementById("photoInput");
         const photoPreview = document.getElementById("photoPreview");
 
-        photoInput.addEventListener("change", function () {
+        photoInput.addEventListener("change", function() {
 
             const file = this.files[0];
 
@@ -348,7 +377,7 @@
 
             const reader = new FileReader();
 
-            reader.onload = function (e) {
+            reader.onload = function(e) {
                 photoPreview.src = e.target.result;
             };
 

@@ -1,5 +1,4 @@
-﻿
-@model IEnumerable<Application_Layer.DTOs.PatientDTOs.PatientDTO>
+﻿@model IEnumerable<Application_Layer.DTOs.PatientDTOs.PatientDTO>
 
 @{
     ViewData["Title"] = "Patients";
@@ -125,19 +124,20 @@
         <div class="card-header bg-white border-0 p-4">
             <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
 
-                <div>
-                    <h5 class="fw-semibold mb-1">All Patients</h5>
-                    <p class="text-muted small mb-0">
-                        Total registered patients:
-                        <strong>@(Model?.Count() ?? 0)</strong>
-                    </p>
-                </div>
+<div>
+    <h5 class="fw-semibold mb-1">All Patients</h5>
 
-<input type="search"
-       id="patientSearch"
-       class="form-control ps-5"
-       placeholder="Search by name, ID, phone, or email..."
-       autocomplete="off" />
+    <p class="text-muted small mb-0">
+        Total registered patients:
+        <strong id="patientCount">@(Model?.Count() ?? 0)</strong>
+    </p>
+</div>
+
+                <input type="search"
+                       id="patientSearch"
+                       class="form-control ps-5"
+                       placeholder="Search by name, ID, phone, or email..."
+                       autocomplete="off" />
 
             </div>
         </div>
@@ -158,8 +158,9 @@
                                 <th>Email</th>
                                 <th>Birth Date</th>
                                 <th>Age</th>
+                                <th>Gender</th>
                                 <th>Registered On</th>
-                                <th class="text-center">Edit Action</th>
+                                <th class="text-center">Actions</th>
                             </tr>
                         </thead>
 
@@ -171,23 +172,23 @@
 
                                     <!-- Patient -->
                                     <td class="ps-4">
-                                                <div class="d-flex align-items-center gap-3">
+                                        <div class="d-flex align-items-center gap-3">
 
-                                                    <img src="@(string.IsNullOrWhiteSpace(patient.PhotoUrl)
-                                                        ? Url.Content("~/images/default-doctor.png")
-                                                        : Url.Action("Get", "Images", new { path = patient.PhotoUrl }))"
-                                                         alt="@patient.Name"
-                                                         width="55"
-                                                         height="55"
-                                                         class="rounded-circle"
-                                                         style="object-fit: cover;" />
+                                            <img src="@(string.IsNullOrWhiteSpace(patient.PhotoUrl)
+                                                 ? Url.Content("~/images/default-doctor.png")
+                                                 : Url.Action("Get", "Images", new { path = patient.PhotoUrl }))"
+                                                 alt="@patient.Name"
+                                                 width="55"
+                                                 height="55"
+                                                 class="rounded-circle"
+                                                 style="object-fit: cover;" />
 
-                                                    <div>
-                                                        <div class="fw-semibold">@patient.Name</div>
-                                                        <small class="text-muted">Patient #PT-@patient.Id</small>
-                                                    </div>
+                                            <div>
+                                                <div class="fw-semibold">@patient.Name</div>
+                                                <small class="text-muted">Patient #PT-@patient.Id</small>
+                                            </div>
 
-                                                </div>
+                                        </div>
                                     </td>
 
                                     @* <!-- Phone --> *@
@@ -232,6 +233,30 @@
                                         </span>
                                     </td>
 
+                                    @* <!-- Gender --> *@
+                                    <td>
+                                        @if (patient.Gender == Domain_Layer.Common.Gender.Male)
+                                        {
+                                            <span class="badge bg-info-subtle text-info px-3 py-2">
+                                                <i class="bi bi-gender-male me-1"></i>
+                                                Malee
+                                            </span>
+                                        }
+                                        else if (patient.Gender == Domain_Layer.Common.Gender.Female)
+                                        {
+                                            <span class="badge bg-danger-subtle text-danger px-3 py-2">
+                                                <i class="bi bi-gender-female me-1"></i>
+                                                Female
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-warning-subtle text-warning px-3 py-2">
+                                                Not Specified
+                                            </span>
+                                        }
+                                    </td>
+
                                     @* <!-- Clinic Joining Date --> *@
                                     <td>
                                         @patient.ClinicJoiningDate.ToString("dd MMM yyyy")
@@ -249,7 +274,7 @@
                                             </a>
 
 
-                                              @* <-- Delete --> *@
+                                            @* <-- Delete --> *@
                                             <button type="button"
                                                     class="btn btn-sm btn-outline-danger"
                                                     title="Delete Patient"
@@ -307,48 +332,56 @@
 
 
 
+
 @section Scripts {
     <script>
         document.addEventListener("DOMContentLoaded", function () {
 
+            // Patient Search & Dynamic Counter
             const searchInput = document.getElementById("patientSearch");
             const table = document.getElementById("patientsTable");
             const noResults = document.getElementById("noSearchResults");
+            const patientCount = document.getElementById("patientCount");
 
-            if (!searchInput || !table || !noResults) {
-                console.error("Patient search elements were not found.");
-                return;
-            }
+            if (searchInput && table && noResults) {
 
-            const rows = Array.from(table.querySelectorAll("tbody tr"));
+                const rows = Array.from(
+                    table.querySelectorAll("tbody tr")
+                );
 
-            searchInput.addEventListener("input", function () {
+                function updatePatientCount() {
 
-                const searchValue = this.value
-                    .toLowerCase()
-                    .trim();
+                    const searchValue = searchInput.value
+                        .toLowerCase()
+                        .trim();
 
-                let visibleCount = 0;
+                    let total = 0;
 
-                rows.forEach(row => {
+                    rows.forEach(row => {
 
-                    const rowText = row.innerText.toLowerCase();
+                        const matches = row.innerText
+                            .toLowerCase()
+                            .includes(searchValue);
 
-                    const matches = rowText.includes(searchValue);
+                        row.hidden = !matches;
 
-                    row.hidden = !matches;
+                        if (matches) {
+                            total++;
+                        }
+                    });
 
-                    if (matches) {
-                        visibleCount++;
+                    if (patientCount) {
+                        patientCount.textContent = total;
                     }
-                });
 
-                const hasResults = visibleCount > 0;
+                    const hasResults = total > 0;
 
-                table.classList.toggle("d-none", !hasResults);
-                noResults.classList.toggle("d-none", hasResults);
+                    table.classList.toggle("d-none", !hasResults);
+                    noResults.classList.toggle("d-none", hasResults);
+                }
 
-            });
+                searchInput.addEventListener("input", updatePatientCount);
+            }
 
             // Auto-dismiss alerts
             document.querySelectorAll(".alert-dismissible").forEach(alert => {
@@ -361,28 +394,34 @@
 
             });
 
+            // Delete Patient Confirmation Modal
+            const deleteModal = document.getElementById("deletePatientModal");
+
+            if (deleteModal) {
+
+                deleteModal.addEventListener("show.bs.modal", function (event) {
+
+                    const button = event.relatedTarget;
+
+                    if (!button) return;
+
+                    const patientId = button.getAttribute("data-id");
+                    const patientName = button.getAttribute("data-name");
+
+                    const nameElement = document.getElementById("patientName");
+                    const deleteForm = document.getElementById("deletePatientForm");
+
+                    if (nameElement) {
+                        nameElement.textContent = patientName;
+                    }
+
+                    if (deleteForm) {
+                        deleteForm.action =
+                            `/Patient/Delete/${encodeURIComponent(patientId)}`;
+                    }
+                });
+            }
         });
-
-        // Delete Patient Confirmation
-const deleteModal = document.getElementById("deletePatientModal");
-
-if (deleteModal) {
-
-    deleteModal.addEventListener("show.bs.modal", function (event) {
-
-        const button = event.relatedTarget;
-
-        const patientId = button.getAttribute("data-id");
-        const patientName = button.getAttribute("data-name");
-
-        document.getElementById("patientName").textContent = patientName;
-
-        document.getElementById("deletePatientForm").action =
-            `/Patient/Delete/${encodeURIComponent(patientId)}`;
-    });
-}
-
     </script>
 }
-
 

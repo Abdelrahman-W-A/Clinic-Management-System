@@ -56,7 +56,7 @@ namespace Presentation_Layer
                             {
                                 options.LoginPath = "/Information/Index";
                                 options.AccessDeniedPath = "/Account/AccessDenied";
-                                options.Cookie.Name = "CarewellAuth";
+                                options.Cookie.Name = "CMS_Auth";
                                 options.ExpireTimeSpan = TimeSpan.FromHours(8);
                                 options.SlidingExpiration = true;
                             });

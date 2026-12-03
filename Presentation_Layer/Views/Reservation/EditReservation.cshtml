@@ -1,0 +1,252 @@
+﻿@using Application_Layer.DTOs.ReservationDTOs
+@model ReservationDTO
+
+@{
+    ViewData["Title"] = "Edit Reservation";
+}
+
+<div class="container py-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold mb-1">Edit Reservation</h2>
+            <p class="text-muted mb-0">Update the reservation information</p>
+        </div>
+
+        <a asp-controller="Reservation"
+           asp-action="Index"
+           class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1"></i>
+            Back to Reservations
+        </a>
+    </div>
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show">
+            @TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <div class="card border-0 shadow-sm rounded-4">
+        <div class="card-body p-4">
+
+            <form asp-controller="Reservation"
+                  asp-action="EditReservation"
+                  method="post">
+
+                @Html.AntiForgeryToken()
+
+                <input asp-for="Id" type="hidden" />
+
+                <div asp-validation-summary="ModelOnly"
+                     class="text-danger mb-3"></div>
+
+                <div class="row g-4">
+
+                    <!-- Patient (Read Only) -->
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Patient</label>
+
+                        <input type="text"
+                               class="form-control"
+                               value="@ViewBag.Patient?.Name"
+                               readonly />
+
+                        <input asp-for="PatientId" type="hidden" />
+                    </div>
+
+                    <!-- Doctor (Read Only) -->
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Doctor</label>
+
+                        <input type="text"
+                               class="form-control"
+                               value="@ViewBag.Doctor?.Name"
+                               readonly />
+
+                        <input asp-for="DoctorId" type="hidden" />
+                    </div>
+
+                    <!-- Appointment Date -->
+                    <div class="col-md-6">
+                        <label asp-for="AppointmentDate"
+                               class="form-label fw-semibold">
+                            Appointment Date
+                        </label>
+
+                        <input asp-for="AppointmentDate"
+                               type="date"
+                               class="form-control"
+                               id="appointmentDate"
+                               min="@DateTime.Today.ToString("yyyy-MM-dd")" />
+
+                        <span asp-validation-for="AppointmentDate"
+                              class="text-danger"></span>
+                    </div>
+
+                    <!-- Available Time Slots -->
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">
+                            Available Time
+                        </label>
+
+                        <select class="form-select" id="timeSlotSelect">
+                            <option value="">-- Select Time Slot --</option>
+                        </select>
+
+                        <span class="text-danger" id="timeSlotError"></span>
+                    </div>
+
+                    <!-- Hidden Start and End Time -->
+                    <input asp-for="StartTime"
+                           type="hidden"
+                           id="startTime" />
+
+                    <input asp-for="EndTime"
+                           type="hidden"
+                           id="endTime" />
+
+                    <!-- Notes -->
+                    <div class="col-12">
+                        <label asp-for="Notes" class="form-label fw-semibold">
+                            Notes
+                        </label>
+
+                        <textarea asp-for="Notes"
+                                  class="form-control"
+                                  rows="4"
+                                  placeholder="Enter reservation notes..."></textarea>
+
+                        <span asp-validation-for="Notes"
+                              class="text-danger"></span>
+                    </div>
+
+                </div>
+
+                <div class="d-flex justify-content-end gap-2 mt-4">
+
+                    <a asp-controller="Reservation"
+                       asp-action="Index"
+                       class="btn btn-light px-4">
+                        Cancel
+                    </a>
+
+                    <button type="submit"
+                            class="btn btn-primary px-4"
+                            style="background-color: #267b9b; border-color: #267b9b;">
+                        <i class="bi bi-check-circle me-1"></i>
+                        Save Changes
+                    </button>
+
+                </div>
+
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+            const doctorId = @Model.DoctorId;
+
+            const appointmentDate = document.getElementById("appointmentDate");
+            const timeSlotSelect = document.getElementById("timeSlotSelect");
+            const startTimeInput = document.getElementById("startTime");
+            const endTimeInput = document.getElementById("endTime");
+            const timeSlotError = document.getElementById("timeSlotError");
+
+            const currentStartTime = "@Model.StartTime.ToString("HH:mm")";
+            const currentEndTime = "@Model.EndTime.ToString("HH:mm")";
+
+            async function loadAvailableTimeSlots(preserveCurrentSlot = false) {
+
+                const date = appointmentDate.value;
+
+                timeSlotSelect.innerHTML =
+                    '<option value="">-- Select Time Slot --</option>';
+
+                startTimeInput.value = "";
+                endTimeInput.value = "";
+                timeSlotError.textContent = "";
+
+                if (!doctorId || !date)
+                    return;
+
+                try {
+                    const url =
+                        `/Reservation/GetAvailableTimeSlots?doctorId=${doctorId}&appointmentDate=${date}`;
+
+                    const response = await fetch(url);
+
+                    if (!response.ok)
+                        throw new Error("Failed to load available time slots.");
+
+                    const slots = await response.json();
+
+                    slots.forEach(slot => {
+
+                        const option = document.createElement("option");
+
+                        option.value = `${slot.startTime}|${slot.endTime}`;
+                        option.textContent = `${slot.startTime} - ${slot.endTime}`;
+
+                        timeSlotSelect.appendChild(option);
+                    });
+
+                    if (preserveCurrentSlot &&
+                        !slots.some(s =>
+                            s.startTime === currentStartTime &&
+                            s.endTime === currentEndTime)) {
+
+                        const currentOption = document.createElement("option");
+
+                        currentOption.value = `${currentStartTime}|${currentEndTime}`;
+                        currentOption.textContent =
+                            `${currentStartTime} - ${currentEndTime} (Current Slot)`;
+
+                        timeSlotSelect.appendChild(currentOption);
+                    }
+
+                    if (preserveCurrentSlot) {
+                        timeSlotSelect.value = `${currentStartTime}|${currentEndTime}`;
+                        updateSelectedTime();
+                    }
+                }
+                catch (error) {
+                    console.error(error);
+                    timeSlotError.textContent =
+                        "Unable to load available time slots.";
+                }
+            }
+
+            function updateSelectedTime() {
+
+                const selectedValue = timeSlotSelect.value;
+
+                if (!selectedValue) {
+                    startTimeInput.value = "";
+                    endTimeInput.value = "";
+                    return;
+                }
+
+                const [start, end] = selectedValue.split("|");
+
+                startTimeInput.value = start;
+                endTimeInput.value = end;
+            }
+
+            appointmentDate.addEventListener("change", function() {
+                loadAvailableTimeSlots();
+            });
+
+            timeSlotSelect.addEventListener("change", updateSelectedTime);
+
+            document.addEventListener("DOMContentLoaded", function() {
+                loadAvailableTimeSlots(true);
+            });
+    </script>
+}

@@ -1,4 +1,5 @@
-﻿using Domain_Layer.Entities;
+﻿using Domain_Layer.Common;
+using Domain_Layer.Entities;
 using Microsoft.AspNetCore.Http;
 using System;
 using System.Collections.Generic;
@@ -17,6 +18,7 @@ namespace Application_Layer.DTOs.DoctorDTOs
         public string FieldOfStudy { get; set; } = default!;
         public decimal Cost { get; set; }
         public bool IsActive { get; set; }
+        public Gender Gender { get; set; }
 
         [Required]
         [EmailAddress(ErrorMessage = "Please enter a valid email address.")]

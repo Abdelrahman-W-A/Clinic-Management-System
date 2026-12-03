@@ -77,7 +77,8 @@ namespace Presentation_Layer.Controllers
                 BirthDate = viewModel.BirthDate,
                 PhoneNumber = viewModel.PhoneNumber,
                 Email = viewModel.Email,
-                ClinicJoiningDate = viewModel.ClinicJoiningDate
+                ClinicJoiningDate = viewModel.ClinicJoiningDate,
+                Gender = viewModel.Gender
             };
 
 
@@ -111,7 +112,8 @@ namespace Presentation_Layer.Controllers
                 PhoneNumber = patientDTO?.PhoneNumber ?? string.Empty,
                 Email = patientDTO?.Email ?? string.Empty,
                 ClinicJoiningDate = patientDTO?.ClinicJoiningDate ?? default,
-                RowVersion = Convert.ToBase64String(patientDTO.RowVersion)
+                RowVersion = Convert.ToBase64String(patientDTO?.RowVersion!),
+                Gender = patientDTO?.Gender ?? 0
             };
 
             return View(updatePatientViewModel);
@@ -143,7 +145,8 @@ namespace Presentation_Layer.Controllers
                     PhoneNumber = viewModel.PhoneNumber,
                     Email = viewModel.Email,
                     ClinicJoiningDate = viewModel.ClinicJoiningDate,
-                    RowVersion = Convert.FromBase64String(viewModel.RowVersion)
+                    RowVersion = Convert.FromBase64String(viewModel.RowVersion),
+                    Gender = viewModel.Gender
                 };
                 if (!await _patientService.UpdatePatientAsync(viewModel.Id, updatePatientDTO, ct))
                 {
@@ -156,7 +159,7 @@ namespace Presentation_Layer.Controllers
             catch (DbUpdateConcurrencyException)
             {
                 TempData["ErrorMessage"] =
-        "This Patient was modified by another user. Please reload the page and try again.";
+                                            "This Patient was modified by another user. Please reload the page and try again.";
 
                 return RedirectToAction(nameof(Index));
             }

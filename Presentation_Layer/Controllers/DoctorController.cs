@@ -14,8 +14,15 @@ namespace Presentation_Layer.Controllers
         [HttpGet]
         public async Task<IActionResult> Index(CancellationToken ct)
         {
-            var doctors = (await _doctorService.GetAllDoctorsAsync(ct)).OrderByDescending(d => d.Status);
-            return View(doctors);
+            var doctors = (await _doctorService.GetAllDoctorsAsync(ct));
+
+            if (doctors == null)
+            {
+                return View();
+            }
+
+            var sortedDoctors = doctors.OrderByDescending(d => d.Status).ToList();
+            return View(sortedDoctors);
         }
 
         [HttpGet]

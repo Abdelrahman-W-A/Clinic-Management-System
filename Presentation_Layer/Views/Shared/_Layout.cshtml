@@ -43,11 +43,18 @@
 
             <nav class="navigation">
 
-                <a asp-controller="Overview"
+                <a asp-controller="Clinic"
                    asp-action="Index"
-                   class="nav-link @(IsActive("Overview", "Index") ? "active" : "")">
-                    <span class="nav-icon">▦</span>
-                    Overview
+                   class="nav-link @(IsActive("Clinic") ? "active" : "")">
+                    <span class="nav-icon">ⓘ</span>
+                    Clinic information
+                </a>
+
+                <a asp-controller="Reservation"
+                   asp-action="Index"
+                   class="nav-link @(IsActive("Reservation") ? "active" : "")">
+                    <span class="nav-icon">▣</span>
+                    Reservations
                 </a>
 
                 <a asp-controller="Doctor"
@@ -64,18 +71,11 @@
                     Patients
                 </a>
 
-                <a asp-controller="Reservation"
-                   asp-action="Index"
-                   class="nav-link @(IsActive("Reservation") ? "active" : "")">
-                    <span class="nav-icon">▣</span>
-                    Reservations
-                </a>
-
-                <a asp-controller="Clinic"
-                   asp-action="Index"
-                   class="nav-link @(IsActive("Clinic") ? "active" : "")">
-                    <span class="nav-icon">ⓘ</span>
-                    Clinic information
+                <a asp-controller="Account"
+                   asp-action="Users"
+                   class="nav-link @(IsActive("Account") ? "active" : "")">
+                    <span class="nav-icon">🌐</span>
+                    Users Management
                 </a>
 
                 <a asp-controller="Information"
@@ -83,13 +83,6 @@
                    class="nav-link @(IsActive("Information") ? "active" : "")">
                     <span class="nav-icon">👀</span>
                     Public Seen Page
-                </a>
-
-                <a asp-controller="Account"
-                   asp-action="Users"
-                   class="nav-link @(IsActive("Account") ? "active" : "")">
-                    <span class="nav-icon">🌐</span>
-                    Users Management
                 </a>
 
             </nav>
@@ -131,8 +124,8 @@
                 </div>
 
                 <div class="admin-info">
-                    <strong>Hello, @User.Identity.Name</strong>
-                    <span>Welcome back</span>
+                    <strong>Email: ( @User?.Identity?.Name )</strong>
+                    <span>Hello, Welcome back</span>
                 </div>
 
             </header>

@@ -64,7 +64,7 @@
                 </div>
 
                 <div class="col-md-auto text-md-end">
-                    <p class="text-muted mb-1">Consultation Cost</p>
+                    <p class="text-muted mb-1">Consultation Cost (Half an hour)</p>
                     <h3 class="fw-bold text-primary mb-0">
                         @Model.Cost
                     </h3>
@@ -116,6 +116,32 @@
                         <i class="bi bi-envelope me-1 text-primary"></i>
                         @Model.Email
                     </p>
+                </div>
+
+                @* <!-- Gender --> *@
+                <div class="col-md-6">
+                    <label class="text-muted small">Gender</label>
+
+                    @if (Model.Gender == Domain_Layer.Common.Gender.Male)
+                    {
+                        <span class="badge bg-info-subtle text-info px-3 py-2">
+                            <i class="bi bi-gender-male me-1"></i>
+                            Male
+                        </span>
+                    }
+                    else if (Model.Gender == Domain_Layer.Common.Gender.Female)
+                    {
+                        <span class="badge bg-danger-subtle text-danger px-3 py-2">
+                            <i class="bi bi-gender-female me-1"></i>
+                            Female
+                        </span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-warning-subtle text-warning px-3 py-2">
+                            Not Specified
+                        </span>
+                    }
                 </div>
 
             </div>

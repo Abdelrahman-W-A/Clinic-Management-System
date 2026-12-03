@@ -1,0 +1,471 @@
+﻿@using Domain_Layer.Common
+@model IEnumerable<Application_Layer.DTOs.ReservationDTOs.ReservationInformationDTO>
+
+@{
+    ViewData["Title"] = "Cancelled Reservations";
+}
+
+<div class="container-fluid py-4">
+    <!-- Cancel Reservation Confirmation Modal -->
+
+<!-- Page Header -->
+<div class="mb-4">
+
+    <div class="d-flex justify-content-end w-100 mb-3">
+        <a asp-controller="Reservation"
+           asp-action="Index"
+           class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1"></i>
+            Back to Reservations
+        </a>
+    </div>
+
+    <div>
+        <h2 class="fw-bold mb-1">Cancelled Reservations</h2>
+        <p class="text-muted mb-0">
+            Cancelled clinic appointments.
+        </p>
+    </div>
+
+</div>
+
+<div class="modal fade"
+     id="cancelReservationModal"
+     tabindex="-1"
+     aria-labelledby="cancelReservationModalLabel"
+     aria-hidden="true">
+
+    <div class="modal-dialog modal-dialog-centered">
+
+        <div class="modal-content border-0 shadow">
+
+            <div class="modal-header border-0">
+                <h5 class="modal-title fw-bold"
+                    id="cancelReservationModalLabel">
+                    Cancel Reservation
+                </h5>
+
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="modal"
+                        aria-label="Close">
+                </button>
+            </div>
+
+            <div class="modal-body text-center py-4">
+
+                <div class="mb-3">
+                    <i class="bi bi-exclamation-triangle-fill text-danger"
+                       style="font-size: 50px;">
+                    </i>
+                </div>
+
+                <h6 class="fw-semibold">
+                    Are you sure you want to cancel this reservation?
+                </h6>
+
+                <p class="text-muted mb-0">
+                    Reservation for
+                    <strong id="cancelPatientName"></strong>
+                    will be cancelled.
+                </p>
+
+                <p class="text-muted small mt-2 mb-0">
+                    This action cannot be undone.
+                </p>
+
+            </div>
+
+            <div class="modal-footer border-0 justify-content-center">
+
+                <button type="button"
+                        class="btn btn-light px-4"
+                        data-bs-dismiss="modal">
+                    No, Keep It
+                </button>
+
+                <form asp-controller="Reservation"
+                      asp-action="DeleteReservation"
+                      method="post">
+
+                    @Html.AntiForgeryToken()
+
+                    <input type="hidden"
+                           name="id"
+                           id="cancelReservationId" />
+
+                    <button type="submit"
+                            class="btn btn-danger px-4">
+                        <i class="bi bi-trash me-1"></i>
+                        Yes, Cancel Reservation
+                    </button>
+
+                </form>
+
+            </div>
+
+        </div>
+    </div>
+</div>
+
+    <!-- Success Message -->
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show shadow-sm"
+             role="alert">
+            <i class="bi bi-check-circle-fill me-2"></i>
+            @TempData["SuccessMessage"]
+
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert">
+            </button>
+        </div>
+    }
+
+    <!-- Error Message -->
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show shadow-sm"
+             role="alert">
+            <i class="bi bi-exclamation-triangle-fill me-2"></i>
+            @TempData["ErrorMessage"]
+
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert">
+            </button>
+        </div>
+    }
+
+    <!-- Reservations Card -->
+    <div class="card border-0 shadow-sm rounded-3">
+
+        <div class="card-header bg-white border-0 p-4">
+
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+
+<p class="text-muted small mb-0">
+    Total cancelled reservations:
+    <strong id="cancelledReservationCount">
+        @(Model?.Count() ?? 0)
+    </strong>
+</p>
+
+                <input type="search"
+                       id="reservationSearch"
+                       class="form-control"
+                       style="max-width: 350px;"
+                       placeholder="Search patient, doctor, or status..."
+                       autocomplete="off" />
+
+            </div>
+        </div>
+
+        <div class="card-body p-0">
+
+            @if (Model != null && Model.Any())
+            {
+                <div class="table-responsive">
+
+                    <table class="table align-middle table-hover mb-0"
+                           id="reservationsTable">
+
+                        <thead class="table-light">
+                            <tr>
+                                <th class="ps-4">Patient</th>
+                                <th>Doctor</th>
+                                <th>Appointment Date</th>
+                                <th>Start Time</th>
+                                <th>End Time</th>
+                                <th>Status</th>
+                                <th>Cost</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            @foreach (var reservation in Model)
+                            {
+                                <tr>
+
+                                    <!-- Patient -->
+                                    <td class="ps-4">
+                                        <div class="d-flex align-items-center gap-2">
+                                            <div class="reservation-icon patient-icon">
+                                                <i class="bi bi-person-fill"></i>
+                                            </div>
+
+                                            <div>
+                                                <div class="fw-semibold">
+                                                    @reservation.PatientName
+                                                </div>
+                                                <small class="text-muted">
+                                                    Patient #PT-@reservation.PatientId
+                                                </small>
+                                            </div>
+                                        </div>
+                                    </td>
+
+                                    <!-- Doctor -->
+                                    <td>
+                                        <div class="d-flex align-items-center gap-2">
+                                            <div class="reservation-icon doctor-icon">
+                                                <i class="bi bi-heart-pulse-fill"></i>
+                                            </div>
+
+                                            <div>
+                                                <div class="fw-semibold">
+                                                    @reservation.DoctorName
+                                                </div>
+                                                <small class="text-muted">
+                                                    Doctor #DR-@reservation.DoctorId
+                                                </small>
+                                            </div>
+                                        </div>
+                                    </td>
+
+                                    <!-- Appointment Date -->
+                                    <td>
+                                        <span class="fw-medium">
+                                            @reservation.AppointmentDate.ToString("dd MMM yyyy")
+                                        </span>
+                                    </td>
+
+                                    <!-- Start Time -->
+                                    <td>
+                                        <span class="text-nowrap">
+                                            <i class="bi bi-clock text-primary me-1"></i>
+                                            @reservation.StartTime.ToString("hh:mm tt")
+                                        </span>
+                                    </td>
+
+                                    <!-- End Time -->
+                                    <td>
+                                        <span class="text-nowrap">
+                                            @reservation.EndTime.ToString("hh:mm tt")
+                                        </span>
+                                    </td>
+
+                                    <!-- Status -->
+                                    <td>
+                                        
+                                                <span class="badge bg-danger-subtle text-danger">Cancelled</span>
+
+                                    </td>
+
+                                    <!-- Cost -->
+                                    <td>
+                                        <span class="fw-semibold text-dark">
+                                            @reservation.Cost.ToString("N2")
+                                        </span>
+                                    </td>
+
+                                </tr>
+                            }
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+                <!-- No Search Results -->
+                <div id="noSearchResults" class="text-center py-5 d-none">
+                    <i class="bi bi-search text-muted fs-1"></i>
+
+                    <h6 class="fw-semibold mt-3">
+                        No reservations found
+                    </h6>
+
+                    <p class="text-muted mb-0">
+                        Try searching with a different patient, doctor, or status.
+                    </p>
+                </div>
+            }
+            else
+            {
+                <div class="text-center py-5">
+
+                    <i class="bi bi-calendar2-x text-muted"
+                       style="font-size: 55px;"></i>
+
+                    <h5 class="fw-semibold mt-3">
+                        No Reservations Yet
+                    </h5>
+
+                    <p class="text-muted mb-3">
+                        Start by creating your first appointment.
+                    </p>
+
+                    <a asp-controller="Reservation"
+                       asp-action="CreateReservation"
+                       class="btn btn-primary">
+                        <i class="bi bi-plus-lg me-1"></i>
+                        Create First Reservation
+                    </a>
+
+                </div>
+            }
+
+        </div>
+    </div>
+
+</div>
+
+@section Styles {
+    <style>
+        .btn-primary {
+            background-color: #267b9b;
+            border-color: #267b9b;
+            border-radius: 10px;
+        }
+
+            .btn-primary:hover {
+                background-color: #1e657f;
+                border-color: #1e657f;
+            }
+
+        .reservation-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+        }
+
+        .patient-icon {
+            background: rgba(38, 123, 155, 0.1);
+            color: #267b9b;
+        }
+
+        .doctor-icon {
+            background: rgba(25, 135, 84, 0.1);
+            color: #198754;
+        }
+
+        .form-control {
+            border-radius: 10px;
+            border: 1px solid #dce2e8;
+            padding: 10px 14px;
+        }
+
+            .form-control:focus {
+                border-color: #267b9b;
+                box-shadow: 0 0 0 3px rgba(38, 123, 155, 0.12);
+            }
+
+        .card {
+            border-radius: 16px !important;
+        }
+
+        .table thead th {
+            font-size: 13px;
+            font-weight: 600;
+            color: #667085;
+            white-space: nowrap;
+            padding-top: 16px;
+            padding-bottom: 16px;
+        }
+
+        .table tbody td {
+            padding-top: 15px;
+            padding-bottom: 15px;
+            font-size: 14px;
+        }
+    </style>
+}
+
+
+@section Scripts {
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+
+            // Cancelled Reservations Search & Dynamic Counter
+            const searchInput = document.getElementById("reservationSearch");
+            const table = document.getElementById("reservationsTable");
+            const noResults = document.getElementById("noSearchResults");
+            const reservationCount = document.getElementById("cancelledReservationCount");
+
+            if (searchInput && table && noResults) {
+
+                const rows = Array.from(
+                    table.querySelectorAll("tbody tr")
+                );
+
+                function updateReservationCount() {
+
+                    const searchValue = searchInput.value
+                        .toLowerCase()
+                        .trim();
+
+                    let total = 0;
+
+                    rows.forEach(row => {
+
+                        const matches = row.innerText
+                            .toLowerCase()
+                            .includes(searchValue);
+
+                        row.hidden = !matches;
+
+                        if (matches) {
+                            total++;
+                        }
+                    });
+
+                    if (reservationCount) {
+                        reservationCount.textContent = total;
+                    }
+
+                    const hasResults = total > 0;
+
+                    table.classList.toggle("d-none", !hasResults);
+                    noResults.classList.toggle("d-none", hasResults);
+                }
+
+                searchInput.addEventListener("input", updateReservationCount);
+            }
+
+            // Auto-dismiss alerts
+            document.querySelectorAll(".alert-dismissible").forEach(alert => {
+
+                setTimeout(() => {
+                    if (typeof bootstrap !== "undefined") {
+                        bootstrap.Alert.getOrCreateInstance(alert).close();
+                    }
+                }, 5000);
+
+            });
+
+            // Populate Cancellation Confirmation Modal
+            const cancelModal = document.getElementById("cancelReservationModal");
+
+            if (cancelModal) {
+
+                cancelModal.addEventListener("show.bs.modal", function (event) {
+
+                    const button = event.relatedTarget;
+
+                    if (!button) return;
+
+                    const reservationId = button.getAttribute("data-reservation-id");
+                    const patientName = button.getAttribute("data-patient-name");
+
+                    const idInput = document.getElementById("cancelReservationId");
+                    const nameElement = document.getElementById("cancelPatientName");
+
+                    if (idInput) {
+                        idInput.value = reservationId;
+                    }
+
+                    if (nameElement) {
+                        nameElement.textContent = patientName;
+                    }
+                });
+            }
+        });
+    </script>
+}

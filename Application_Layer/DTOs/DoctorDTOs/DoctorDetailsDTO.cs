@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Domain_Layer.Common;
+using System;
 using System.Collections.Generic;
 using System.Text;
 
@@ -19,5 +20,6 @@ namespace Application_Layer.DTOs.DoctorDTOs
         public bool IsActive { get; set; }
         public string PhoneNumber { get; set; } = default!;
         public string Email { get; set; } = default!;
+        public Gender Gender { get; set; }
     }
 }

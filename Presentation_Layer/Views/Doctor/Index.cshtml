@@ -45,23 +45,28 @@
         <div class="card-header bg-white border-0 p-4">
             <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
 
-                <div>
-                    <h5 class="fw-semibold mb-1">All Doctors</h5>
-                    <p class="text-muted small mb-0">
-                        Total registered doctors:
-                        <strong>@(Model?.Count() ?? 0)</strong>
-                    </p>
+<div>
+    <h5 class="fw-semibold mb-1">All Doctors</h5>
 
-                    <p class="text-muted small mb-0 badge bg-success-subtle">
-                        Total registered active doctors:
-                        <strong>@(Model?.Count(d => d.Status) ?? 0)</strong>
-                    </p>
+    <p class="text-muted small mb-0">
+        Total registered doctors:
+        <strong id="doctorCount">@(Model?.Count() ?? 0)</strong>
+    </p>
 
-                    <p class="text-muted small mb-0 badge bg-danger-subtle">
-                        Total registered inactive doctors:
-                        <strong>@(Model?.Count(d => !d.Status) ?? 0)</strong>
-                    </p>
-                </div>
+    <p class="text-success small mb-0">
+        Total active doctors:
+        <strong id="activeDoctorCount">
+            @(Model?.Count(d => d.Status) ?? 0)
+        </strong>
+    </p>
+
+    <p class="text-danger small mb-0">
+        Total inactive doctors:
+        <strong id="inactiveDoctorCount">
+            @(Model?.Count(d => !d.Status) ?? 0)
+        </strong>
+    </p>
+</div>
 
                 <div class="position-relative" style="width: 260px; max-width: 100%;">
                     <i class="bi bi-search position-absolute top-50 translate-middle-y text-muted"
@@ -100,8 +105,7 @@
                         {
                             @foreach (var doctor in Model)
                             {
-                                <tr>
-                                    <td class="ps-4">
+                            <tr data-status="@(doctor.Status ? "Active" : "Inactive")">                                    <td class="ps-4">
                                         <div class="d-flex align-items-center gap-3">
 
                                             <img src="@Url.Action("Get", "Images", new { path = doctor.ImageUrl })"
@@ -133,7 +137,7 @@
                                         @if (doctor.Status)
                                         {
                                             <span class="badge bg-success-subtle text-success px-3 py-2">
-                                                Active
+                                                Activee
                                             </span>
                                         }
                                         else
@@ -260,14 +264,22 @@
     </div>
 </div>
 
+
 @section Scripts {
     <script>
         document.addEventListener("DOMContentLoaded", function () {
 
-            // Doctor Search
+            // ==========================================
+            // 1. Doctor Search & Dynamic Counters
+            // ==========================================
+
             const searchInput = document.getElementById("doctorSearch");
             const table = document.getElementById("doctorsTable");
             const noResults = document.getElementById("noDoctorResults");
+
+            const doctorCount = document.getElementById("doctorCount");
+            const activeDoctorCount = document.getElementById("activeDoctorCount");
+            const inactiveDoctorCount = document.getElementById("inactiveDoctorCount");
 
             if (searchInput && table && noResults) {
 
@@ -275,50 +287,103 @@
                     table.querySelectorAll("tbody tr:not(#emptyDoctorsRow)")
                 );
 
-                searchInput.addEventListener("input", function () {
+                function updateDoctorCounts() {
 
-                    const searchValue = this.value.toLowerCase().trim();
-                    let visibleCount = 0;
+                    const searchValue = searchInput.value.toLowerCase().trim();
+
+                    let total = 0;
+                    let active = 0;
+                    let inactive = 0;
 
                     rows.forEach(row => {
-                        const matches = row.innerText.toLowerCase().includes(searchValue);
+
+                        const matches = row.innerText
+                            .toLowerCase()
+                            .includes(searchValue);
 
                         row.hidden = !matches;
 
-                        if (matches) visibleCount++;
+                        if (matches) {
+
+                            total++;
+
+                            const status = row.dataset.status;
+
+                            if (status === "Active") {
+                                active++;
+                            }
+                            else if (status === "Inactive") {
+                                inactive++;
+                            }
+                        }
                     });
 
-                    const hasResults = visibleCount > 0;
+                    // Update all counters
+                    if (doctorCount)
+                        doctorCount.textContent = total;
+
+                    if (activeDoctorCount)
+                        activeDoctorCount.textContent = active;
+
+                    if (inactiveDoctorCount)
+                        inactiveDoctorCount.textContent = inactive;
+
+                    // Show or hide table and no-results message
+                    const hasResults = total > 0;
 
                     table.classList.toggle("d-none", !hasResults);
                     noResults.classList.toggle("d-none", hasResults);
-                });
+                }
+
+                searchInput.addEventListener("input", updateDoctorCounts);
             }
 
-            // Auto-dismiss alerts
+
+            // ==========================================
+            // 2. Auto-dismiss Success & Error Alerts
+            // ==========================================
+
             document.querySelectorAll(".alert-dismissible").forEach(alert => {
+
                 setTimeout(() => {
+
                     if (typeof bootstrap !== "undefined") {
                         bootstrap.Alert.getOrCreateInstance(alert).close();
                     }
+
                 }, 5000);
+
             });
 
-            // Delete Doctor Confirmation
+
+            // ==========================================
+            // 3. Delete Doctor Confirmation Modal
+            // ==========================================
+
             const deleteModal = document.getElementById("deleteDoctorModal");
 
             if (deleteModal) {
+
                 deleteModal.addEventListener("show.bs.modal", function (event) {
 
                     const button = event.relatedTarget;
 
+                    if (!button) return;
+
                     const doctorId = button.getAttribute("data-id");
                     const doctorName = button.getAttribute("data-name");
 
-                    document.getElementById("doctorName").textContent = doctorName;
+                    const nameElement = document.getElementById("doctorName");
+                    const deleteForm = document.getElementById("deleteDoctorForm");
 
-                    document.getElementById("deleteDoctorForm").action =
-                        `/Doctor/Delete/${encodeURIComponent(doctorId)}`;
+                    if (nameElement)
+                        nameElement.textContent = doctorName;
+
+                    if (deleteForm) {
+                        deleteForm.action =
+                            `/Doctor/Delete/${encodeURIComponent(doctorId)}`;
+                    }
+
                 });
             }
 

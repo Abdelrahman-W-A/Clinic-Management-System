@@ -9,7 +9,9 @@ using Microsoft.AspNetCore.Identity;
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
+using System.Net.Mail;
 using System.Text;
+using System.Text.RegularExpressions;
 
 namespace Application_Layer.Services_Implementations
 {
@@ -33,9 +35,9 @@ namespace Application_Layer.Services_Implementations
 
             foreach (var u in users)
             {
-                if (u.Email.ToLower() == createAccountDTO.Email.ToLower())
+                if (u.Email.ToLower() == createAccountDTO.Email.ToLower() || u.PhoneNumber == createAccountDTO.PhoneNumber || !IsValidEmail(createAccountDTO.Email) || !IsValidEgyptianPhoneNumber(createAccountDTO.PhoneNumber) || !IsValidEmail(createAccountDTO.Email))
                 {
-                    return -2; // Email already exists
+                    return -2; // Email or phone number already exists
                 }
             }
 
@@ -45,6 +47,7 @@ namespace Application_Layer.Services_Implementations
             user.CreatedBy = 0;
             user.UpdatedAt = DateTime.MinValue;
             user.Email = createAccountDTO.Email.ToLower();
+            user.PhoneNumber = createAccountDTO.PhoneNumber;
 
             _unitOfWork.GetGenericRepo<Users>().Add(user);
 
@@ -125,7 +128,8 @@ namespace Application_Layer.Services_Implementations
                 Name = user.Name,
                 Email = user.Email,
                 IsActive = user.IsActive,
-                RowVersion = user.RowVersion
+                RowVersion = user.RowVersion,
+                PhoneNumber = user.PhoneNumber
             };
 
             return userDetailsDTO;
@@ -134,6 +138,11 @@ namespace Application_Layer.Services_Implementations
         public async Task<int> UpdateAccount(int id, UpdateAccountDTO updateAccountDTO, CancellationToken ct)
         {
             if (updateAccountDTO == null) return -1;
+
+            if (string.IsNullOrWhiteSpace(updateAccountDTO.Email) ||
+    string.IsNullOrWhiteSpace(updateAccountDTO.PhoneNumber) ||
+    string.IsNullOrWhiteSpace(updateAccountDTO.Name))
+                return -1;
 
             var user = await _unitOfWork.GetGenericRepo<Users>().GetByIdAsync(id, ct);
             if (user == null) return -1;
@@ -144,21 +153,39 @@ namespace Application_Layer.Services_Implementations
             // Check duplicate email, excluding the current user
             var existingUsers = await _unitOfWork.GetGenericRepo<Users>().GetAllAsync(ct);
 
+            // Check duplicate email, excluding current user
             var isEmailDuplicated = existingUsers.Any(existingUser =>
-        existingUser.Id != id &&
-        existingUser.Email.Equals(
-            updateAccountDTO.Email.Trim(),
-            StringComparison.OrdinalIgnoreCase));
+                existingUser != null &&
+                existingUser.Id != id &&
+                !string.IsNullOrWhiteSpace(existingUser.Email) &&
+                existingUser.Email.Equals(
+                    updateAccountDTO.Email.Trim(),
+                    StringComparison.OrdinalIgnoreCase));
+
+            // Check duplicate phone, excluding current user
+            var isPhoneDuplicated = existingUsers.Any(existingUser =>
+                existingUser != null &&
+                existingUser.Id != id &&
+                !string.IsNullOrWhiteSpace(existingUser.PhoneNumber) &&
+                existingUser.PhoneNumber.Equals(
+                    updateAccountDTO.PhoneNumber.Trim(),
+                    StringComparison.OrdinalIgnoreCase));
 
             if (isEmailDuplicated)
                 return -1;
 
+            if (isPhoneDuplicated)
+                return -1;
+
+            if (!IsValidEmail(updateAccountDTO.Email) || !IsValidEgyptianPhoneNumber(updateAccountDTO.PhoneNumber))
+                return -1;
 
             user.Name = updateAccountDTO.Name;
             user.Email = updateAccountDTO.Email.ToLower();
             user.IsActive = updateAccountDTO.IsActive;
             user.UpdatedAt = DateTime.Now;
             user.UpdatedBy = _currentUserService.UserId;
+            user.PhoneNumber = updateAccountDTO.PhoneNumber;
 
             _unitOfWork.GetGenericRepo<Users>().Update(user);
 
@@ -208,6 +235,27 @@ namespace Application_Layer.Services_Implementations
 
             return await _unitOfWork.SaveChangesAsync(ct) > 0;
         }
+
+        #region Helping Methods
+        private static bool IsValidEmail(string email)
+        {
+            try
+            {
+                var address = new MailAddress(email);
+                return address.Address == email.Trim();
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
+        private static bool IsValidEgyptianPhoneNumber(string phone)
+        {
+            return Regex.IsMatch(phone ?? "", @"^01[0125][0-9]{8}$");
+        }
+
+        #endregion
 
     }
 }

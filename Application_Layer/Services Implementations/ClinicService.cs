@@ -55,6 +55,15 @@ namespace Application_Layer.Services_Implementations
             if (clinic == null)
                 return false;
 
+            if (clinicCreateDTO == null)
+                return false;
+
+            if (clinicCreateDTO.ClinicWorkingHours == null)
+                return false;
+
+            if (clinicCreateDTO.ClinicWorkingHours.Any(w => w.OpenTime >= w.CloseTime))
+                return false;
+
             if (!IsValidEmail(clinicCreateDTO.Email) ||
                 !IsValidEgyptianPhoneNumber(clinicCreateDTO.PhoneNumber))
             {

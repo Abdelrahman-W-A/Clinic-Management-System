@@ -10,9 +10,9 @@ namespace Domain_Layer.Entities
         public DateOnly AppointmentDate { get; set; }
         public TimeOnly StartTime { get; set; }
         public TimeOnly EndTime { get; set; }
-        public Common.ReservationStatus Status { get; set; }
         public string? Notes { get; set; }
         public decimal Cost { get; set; }
+        public bool IsCancelled { get; set; } = false;
 
         [ForeignKey(nameof(Patient))]
         public int PatientId { get; set; }

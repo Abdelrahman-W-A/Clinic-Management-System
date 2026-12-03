@@ -10,5 +10,6 @@ namespace Application_Layer.DTOs.AccountDTOs
         public string Email { get; set; } = default!;
         public string Password { get; set; } = default!;
         public bool IsActive { get; set; } = false;
+        public string PhoneNumber { get; set; } = default!;
     }
 }

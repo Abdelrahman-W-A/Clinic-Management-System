@@ -111,7 +111,8 @@ namespace Presentation_Layer.Controllers
             {
                 Name = createAccountViewModel.Name,
                 Email = createAccountViewModel.Email,
-                Password = createAccountViewModel.Password
+                Password = createAccountViewModel.Password,
+                PhoneNumber = createAccountViewModel.PhoneNumber
             };
 
             var result = await _accountSerivces.CreateAccountAsync(createAccountDTO);
@@ -123,7 +124,7 @@ namespace Presentation_Layer.Controllers
 
             if (result == -2)
             {
-                TempData["ErrorMessage"] = "This Email Already Exists.";
+                TempData["ErrorMessage"] = "This Email or Phone Number Already Exists.";
                 return View(createAccountViewModel);
             }
 
@@ -277,6 +278,7 @@ namespace Presentation_Layer.Controllers
                 Email = user.Email,
                 IsActive = user.IsActive,
                 RowVersion = Convert.ToBase64String(user.RowVersion),
+                PhoneNumber = user.PhoneNumber
             };
 
             return View(userUpdatedDTO);
@@ -307,7 +309,8 @@ namespace Presentation_Layer.Controllers
                     Name = editAccountViewModel.Name,
                     Email = editAccountViewModel.Email,
                     IsActive = editAccountViewModel.IsActive,
-                    RowVersion = Convert.FromBase64String(editAccountViewModel.RowVersion)
+                    RowVersion = Convert.FromBase64String(editAccountViewModel.RowVersion),
+                    PhoneNumber = editAccountViewModel.PhoneNumber
                 };
 
                 var wantedUsers = users?.Where(f => f.Email != user?.Email);
